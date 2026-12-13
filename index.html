@@ -3,1185 +3,2145 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#0f172a">
-  <meta name="description" content="Daily financial record book for tracking services, cash, transfers, and expenses.">
-  <title>Daily Financial Record</title>
+  <meta name="theme-color" content="#0B192C">
+  <meta name="description" content="Daily financial record book for tracking services, cash, bank transfers, expenses, and end-of-day cash reconciliation.">
+  <meta property="og:title" content="Daily Financial Record">
+  <meta property="og:description" content="Local daily cashbook for tracking services, transfers, expenses, and weekly financial summaries.">
+  <meta property="og:type" content="website">
+  <title>Daily Financial Record — Cashbook &amp; Reconciliation</title>
+
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230B192C'/%3E%3Cpath d='M9 10.5h14M9 16h10M9 21.5h7' stroke='%23ffffff' stroke-width='2.2' stroke-linecap='round'/%3E%3Ccircle cx='22.5' cy='21.5' r='2.5' fill='%2310B981'/%3E%3C/svg%3E">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 
   <script>
     tailwind.config = {
       theme: {
         extend: {
           fontFamily: {
-            sans: ['Glancyr', 'system-ui', '-apple-system', 'sans-serif'],
-            heading: ['Glancyr', 'system-ui', '-apple-system', 'sans-serif'],
+            sans: ['Plus Jakarta Sans', 'system-ui', '-apple-system', 'Segoe UI', 'sans-serif'],
+            heading: ['Plus Jakarta Sans', 'system-ui', '-apple-system', 'Segoe UI', 'sans-serif'],
           },
-          boxShadow: {
-            'soft': '0 1px 2px 0 rgb(0 0 0 / 0.04)',
-            'card': '0 1px 3px 0 rgb(0 0 0 / 0.05), 0 1px 2px -1px rgb(0 0 0 / 0.05)',
+          colors: {
+            ink: {
+              DEFAULT: '#0B192C',
+              soft: '#334155',
+              muted: '#475569'
+            },
+            paper: '#F4F6F8',
+            hairline: '#DDE3EA',
+            emerald: {
+              700: '#047857',
+              800: '#065F46',
+              50: '#ECFDF5',
+              200: '#A7F3D0'
+            },
+            crimson: {
+              700: '#BE123C',
+              50: '#FFF1F2',
+              200: '#FECDD3'
+            }
           }
         }
       }
-    }
+    };
   </script>
 
   <style>
-    @font-face {
-      font-family: 'Glancyr';
-      src: url('Glancyr-Light.otf') format('opentype');
-      font-weight: 300;
-      font-style: normal;
-      font-display: swap;
-    }
-    @font-face {
-      font-family: 'Glancyr';
-      src: url('Glancyr-Medium.otf') format('opentype');
-      font-weight: 500;
-      font-style: normal;
-      font-display: swap;
+    /* =========================================================
+       1. DESIGN TOKENS (Primitive -> Semantic -> Component)
+       ========================================================= */
+    :root {
+      /* Primitive */
+      --navy-950: #0B192C;
+      --navy-900: #13253E;
+      --slate-900: #0F172A;
+      --slate-700: #334155;
+      --slate-600: #475569;
+      --slate-500: #64748B;
+      --slate-300: #CBD5E1;
+      --slate-200: #DDE3EA;
+      --slate-100: #EEF2F6;
+      --slate-50: #F4F6F8;
+      --white: #FFFFFF;
+      --emerald-700: #047857;
+      --emerald-100: #D1FAE5;
+      --emerald-50: #ECFDF5;
+      --crimson-700: #BE123C;
+      --crimson-100: #FFE4E6;
+      --crimson-50: #FFF1F2;
+      --amber-800: #92400E;
+      --amber-200: #FDE68A;
+      --amber-50: #FFFBEB;
+
+      --space-1: 0.25rem;
+      --space-2: 0.5rem;
+      --space-3: 0.75rem;
+      --space-4: 1rem;
+      --space-5: 1.25rem;
+      --space-6: 1.5rem;
+
+      --radius-sm: 6px;
+      --radius-md: 8px;
+      --radius-lg: 12px;
+
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+      --duration-fast: 150ms;
+      --duration-base: 220ms;
+
+      /* Semantic */
+      --bg-canvas: var(--slate-50);
+      --bg-surface: var(--white);
+      --bg-subtle: #F8FAFC;
+      --text-primary: var(--navy-950);
+      --text-secondary: var(--slate-600);
+      --border-hairline: var(--slate-200);
+      --accent-primary: var(--navy-950);
+      --accent-primary-hover: var(--navy-900);
+      --status-positive: var(--emerald-700);
+      --status-positive-bg: var(--emerald-50);
+      --status-negative: var(--crimson-700);
+      --status-negative-bg: var(--crimson-50);
+      --status-warning: var(--amber-800);
+      --status-warning-bg: var(--amber-50);
+
+      /* Component */
+      --control-height: 44px;
+      --ring-focus: 0 0 0 3px rgba(11, 25, 44, 0.16);
     }
 
-    * { -webkit-tap-highlight-color: transparent; }
+    /* =========================================================
+       2. BASE & TYPOGRAPHY
+       ========================================================= */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
 
     body {
-      font-family: 'Glancyr', system-ui, -apple-system, sans-serif;
-      font-weight: 300;
-      background: #f8fafc;
-      color: #0f172a;
-      min-height: 100vh;
+      margin: 0;
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+      font-weight: 400;
+      line-height: 1.5;
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      min-height: 100dvh;
+      -webkit-font-smoothing: antialiased;
     }
 
-    h1, h2, h3, h4, h5, h6, .font-heading {
-      font-family: 'Glancyr', system-ui, -apple-system, sans-serif;
+    .amount {
+      font-variant-numeric: tabular-nums;
+      font-feature-settings: "tnum" 1;
+    }
+
+    /* =========================================================
+       3. ACCESSIBILITY & INTERACTION STATES
+       ========================================================= */
+    :is(a, button, input, select, [tabindex]):focus-visible {
+      outline: 2px solid var(--accent-primary);
+      outline-offset: 2px;
+    }
+
+    .field-input {
+      height: var(--control-height);
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      color: var(--text-primary);
+      transition: border-color var(--duration-fast) var(--ease-out), box-shadow var(--duration-fast) var(--ease-out);
+    }
+
+    .field-input::placeholder {
+      color: var(--slate-500);
+    }
+
+    .field-input:focus {
+      outline: none;
+      border-color: var(--accent-primary);
+      box-shadow: var(--ring-focus);
+    }
+
+    .field-input[aria-invalid="true"] {
+      border-color: var(--status-negative);
+      box-shadow: 0 0 0 3px rgba(190, 18, 60, 0.12);
+    }
+
+    .btn-action {
+      touch-action: manipulation;
+      transition: background-color var(--duration-fast) var(--ease-out),
+                  border-color var(--duration-fast) var(--ease-out),
+                  color var(--duration-fast) var(--ease-out),
+                  transform var(--duration-fast) var(--ease-out);
+    }
+
+    .btn-action:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    .ledger-sheet {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-lg);
+      box-shadow: 0 1px 2px rgba(11, 25, 44, 0.04);
+    }
+
+    /* Purposeful single-row entrance for newly added records */
+    @keyframes rowSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(-6px);
+        background-color: #EEF2F6;
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+        background-color: transparent;
+      }
+    }
+
+    .row-enter {
+      animation: rowSlideIn 320ms var(--ease-out) both;
+    }
+
+    /* Segmented toggle */
+    .segment-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background-color: var(--slate-100);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      padding: 3px;
+      height: var(--control-height);
+    }
+
+    .segment-btn {
+      border-radius: 6px;
+      font-size: 0.875rem;
       font-weight: 500;
+      color: var(--text-secondary);
+      transition: background-color var(--duration-fast) var(--ease-out),
+                  color var(--duration-fast) var(--ease-out),
+                  box-shadow var(--duration-fast) var(--ease-out);
     }
 
-    .amount { font-variant-numeric: tabular-nums; }
-
-    input:focus, select:focus, button:focus-visible { outline: none; }
-    input:focus, select:focus {
-      border-color: #64748b !important;
-      box-shadow: 0 0 0 3px rgba(100, 116, 139, 0.12);
+    .segment-btn[aria-checked="true"] {
+      background-color: var(--bg-surface);
+      color: var(--text-primary);
+      font-weight: 600;
+      box-shadow: 0 1px 2px rgba(11, 25, 44, 0.08);
     }
 
-    .btn-press:active { transform: scale(0.985); }
-
+    /* Toast */
     .toast {
-      transform: translateX(-50%) translateY(16px);
+      transform: translate(-50%, 16px);
       opacity: 0;
-      transition: transform 0.25s ease, opacity 0.25s ease;
+      pointer-events: none;
+      transition: transform var(--duration-base) var(--ease-out), opacity var(--duration-base) var(--ease-out);
     }
+
     .toast.show {
-      transform: translateX(-50%) translateY(0);
+      transform: translate(-50%, 0);
       opacity: 1;
     }
 
+    /* Modal */
     .modal-backdrop {
       opacity: 0;
       visibility: hidden;
-      transition: opacity 0.2s ease, visibility 0.2s ease;
+      transition: opacity var(--duration-base) var(--ease-out), visibility var(--duration-base) var(--ease-out);
     }
+
     .modal-backdrop.open {
       opacity: 1;
       visibility: visible;
     }
+
     .modal-panel {
-      transform: scale(0.96) translateY(8px);
+      transform: scale(0.97) translateY(6px);
       opacity: 0;
-      transition: transform 0.2s ease, opacity 0.2s ease;
+      transition: transform var(--duration-base) var(--ease-out), opacity var(--duration-base) var(--ease-out);
     }
+
     .modal-backdrop.open .modal-panel {
       transform: scale(1) translateY(0);
       opacity: 1;
     }
 
     @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
       *, *::before, *::after {
         animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
         transition-duration: 0.01ms !important;
       }
     }
 
-    .table-wrap { width: 100%; overflow-x: hidden; }
-    table { width: 100%; table-layout: fixed; }
-    td, th { word-wrap: break-word; overflow-wrap: break-word; }
-
-    @media print {
-      @page { size: A4 portrait; margin: 16mm 14mm; }
-      html, body {
-        background: white !important;
-        color: #000 !important;
-        font-size: 11pt;
-        -webkit-print-color-adjust: exact;
-        print-color-adjust: exact;
-      }
-      body * { visibility: hidden; }
-      #printReceipt, #printReceipt * { visibility: visible; }
-      #printReceipt {
-        position: absolute;
-        left: 0; top: 0; width: 100%;
-        margin: 0; padding: 0; background: white;
-      }
-      .no-print { display: none !important; }
-    }
-
+    /* =========================================================
+       4. PRINT & END-OF-DAY STATEMENT STYLES
+       ========================================================= */
     .receipt-sheet {
-      font-family: 'Glancyr', system-ui, sans-serif;
-      font-weight: 300;
-      color: #0f172a;
-      max-width: 400px;
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      color: #0B192C;
+      width: 100%;
+      max-width: 640px;
       margin: 0 auto;
-      background: white;
+      background: #FFFFFF;
     }
+
     .receipt-row {
       display: flex;
       justify-content: space-between;
       align-items: baseline;
-      padding: 8px 0;
+      padding: 7px 0;
       font-size: 13px;
+      border-bottom: 1px solid #EEF2F6;
     }
-    .receipt-row .label { color: #64748b; }
-    .receipt-row .value { font-weight: 500; font-variant-numeric: tabular-nums; }
-    .receipt-row.emphasis .label { color: #0f172a; font-weight: 500; }
-    .receipt-row.emphasis .value { font-size: 15px; font-weight: 500; }
+
+    .receipt-row:last-child {
+      border-bottom: none;
+    }
+
+    .receipt-row .label {
+      color: #475569;
+    }
+
+    .receipt-row .value {
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: #0B192C;
+    }
+
     .receipt-row.highlight {
-      background: #f1f5f9;
-      margin: 2px -10px;
-      padding: 11px 10px;
+      background: #F4F6F8;
+      padding: 10px 12px;
       border-radius: 6px;
+      border-bottom: none;
+      margin: 6px 0;
     }
-    .receipt-row.highlight .label { color: #0f172a; font-weight: 500; }
-    .receipt-row.highlight .value { font-size: 16px; font-weight: 500; }
-    .receipt-divider {
-      border: none;
-      border-top: 1px solid #e2e8f0;
-      margin: 12px 0;
+
+    .receipt-row.highlight.positive {
+      background: #ECFDF5;
+    }
+
+    .receipt-row.highlight.negative {
+      background: #FFF1F2;
+    }
+
+    .receipt-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11.5px;
+      margin-top: 6px;
+    }
+
+    .receipt-table th {
+      text-align: left;
+      font-weight: 600;
+      color: #475569;
+      padding: 6px 8px;
+      border-bottom: 1.5px solid #CBD5E1;
+      background: #F8FAFC;
+    }
+
+    .receipt-table td {
+      padding: 6px 8px;
+      border-bottom: 1px solid #EEF2F6;
+      color: #0B192C;
+    }
+
+    .receipt-table .num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 14mm;
+      }
+
+      html, body {
+        background: #FFFFFF !important;
+        color: #000000 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      .no-print {
+        display: none !important;
+      }
+
+      #printReceipt {
+        display: block !important;
+        visibility: visible !important;
+        position: static !important;
+        width: 100% !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
     }
   </style>
 </head>
-<body class="antialiased">
+<body>
 
-  <div class="min-h-screen no-print">
+  <a href="#main-workspace"
+    class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:bg-ink focus:text-white focus:px-4 focus:py-2 focus:rounded-lg focus:text-sm focus:font-medium">
+    Skip to main workspace
+  </a>
 
-    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200">
-      <div class="max-w-3xl mx-auto px-4 sm:px-5">
-        <div class="flex items-center justify-between h-14">
-          <div>
-            <h1 class="text-sm font-heading text-slate-900 leading-none">Daily Record</h1>
-            <p class="text-[10px] text-slate-500 mt-0.5 hidden sm:block">Financial records</p>
+  <div class="relative z-10 min-h-dvh flex flex-col bg-paper no-print">
+
+    <!-- Top Application Bar -->
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-hairline">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-9 h-9 rounded-lg bg-ink text-white flex items-center justify-center shrink-0" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 7h14M5 12h10M5 17h7"/>
+              <circle cx="18" cy="17" r="2.2" fill="#10B981" stroke="none"/>
+            </svg>
           </div>
-          <div class="flex items-center gap-2">
-            <button id="downloadPdfButton" type="button"
-              class="btn-press inline-flex items-center gap-1.5 bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-medium px-3 py-2 rounded-lg transition-colors">
-              <i class="bi bi-file-earmark-pdf"></i>
-              <span>PDF</span>
-            </button>
-            <button id="printButton" type="button"
-              class="btn-press inline-flex items-center gap-1.5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-medium px-3 py-2 rounded-lg transition-colors">
-              <i class="bi bi-printer"></i>
-              <span>Print</span>
-            </button>
+          <div class="min-w-0">
+            <p class="text-sm sm:text-base font-semibold text-ink tracking-tight leading-tight truncate">Daily Financial Record</p>
+            <p class="text-xs text-ink-muted truncate">Cashbook &amp; end-of-day reconciliation</p>
           </div>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="downloadPdfButton" type="button"
+            class="btn-action inline-flex items-center justify-center gap-2 min-h-[40px] px-3 sm:px-3.5 bg-white hover:bg-slate-50 border border-hairline text-ink text-xs sm:text-sm font-medium rounded-lg">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M14 2H7a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7z"/>
+              <path d="M14 2v5h5M12 18v-6M9.5 15.5 12 18l2.5-2.5"/>
+            </svg>
+            <span>PDF</span>
+          </button>
+          <button id="printButton" type="button"
+            class="btn-action inline-flex items-center justify-center gap-2 min-h-[40px] px-3.5 sm:px-4 bg-ink hover:bg-[#13253E] text-white text-xs sm:text-sm font-medium rounded-lg">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
+              <rect x="6" y="14" width="12" height="7" rx="1"/>
+            </svg>
+            <span>Print</span>
+          </button>
         </div>
       </div>
     </header>
 
-    <main class="max-w-3xl mx-auto px-4 sm:px-5 py-5 sm:py-7 space-y-4">
+    <main id="main-workspace" class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
 
-      <!-- Date -->
-      <section class="bg-white rounded-xl border border-slate-200 shadow-soft p-4">
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-          <div>
-            <p class="text-[10px] font-heading uppercase tracking-wider text-slate-400 mb-0.5">Recording Date</p>
-            <p id="displayDate" class="text-base sm:text-lg font-heading text-slate-900">Loading...</p>
-          </div>
-          <div class="relative">
-            <label for="recordDate" class="sr-only">Select date</label>
-            <i class="bi bi-calendar3 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm pointer-events-none"></i>
-            <input type="date" id="recordDate"
-              class="pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm font-medium text-slate-800 w-full sm:w-40">
-          </div>
-        </div>
-      </section>
-
-      <!-- Summary -->
-      <section class="grid grid-cols-2 sm:grid-cols-3 gap-3">
-        <div class="bg-white rounded-xl border border-slate-200 shadow-soft p-3.5">
-          <p class="text-[10px] font-heading uppercase tracking-wide text-slate-400 mb-1.5">Cash Received</p>
-          <p id="summaryCash" class="amount text-lg font-heading text-slate-900">₦0</p>
-        </div>
-        <div class="bg-white rounded-xl border border-slate-200 shadow-soft p-3.5">
-          <p class="text-[10px] font-heading uppercase tracking-wide text-slate-400 mb-1.5">Transfer Received</p>
-          <p id="summaryTransfer" class="amount text-lg font-heading text-slate-900">₦0</p>
-        </div>
-        <div class="bg-white rounded-xl border border-slate-200 shadow-soft p-3.5 col-span-2 sm:col-span-1">
-          <p class="text-[10px] font-heading uppercase tracking-wide text-slate-400 mb-1.5">Combined Revenue</p>
-          <p id="summaryRevenue" class="amount text-lg font-heading text-slate-900">₦0</p>
-        </div>
-        <div class="bg-white rounded-xl border border-slate-200 shadow-soft p-3.5">
-          <p class="text-[10px] font-heading uppercase tracking-wide text-slate-400 mb-1.5">Total Expenses</p>
-          <p id="summaryExpenses" class="amount text-lg font-heading text-rose-600">-₦0</p>
-        </div>
-        <div class="bg-white rounded-xl border border-emerald-200 shadow-soft p-3.5">
-          <p class="text-[10px] font-heading uppercase tracking-wide text-emerald-600 mb-1.5">Cash Remaining</p>
-          <p id="summaryRemaining" class="amount text-lg font-heading text-emerald-700">₦0</p>
-        </div>
-        <div class="bg-white rounded-xl border border-slate-200 shadow-soft p-3.5">
-          <p class="text-[10px] font-heading uppercase tracking-wide text-slate-400 mb-1.5">Transfer Recorded</p>
-          <p id="summaryTransferFinal" class="amount text-lg font-heading text-slate-900">₦0</p>
-        </div>
-      </section>
-
-      <!-- Service Records -->
-      <section class="bg-white rounded-xl border border-slate-200 shadow-soft overflow-hidden">
-        <div class="px-4 py-3.5 border-b border-slate-100 flex items-center justify-between gap-3">
-          <div>
-            <h2 class="text-sm font-heading text-slate-900">Service Records</h2>
-            <p class="text-[11px] text-slate-500 mt-0.5">One row per service</p>
-          </div>
-          <span id="transactionCount" class="text-[11px] font-medium text-slate-500 bg-slate-50 border border-slate-200 rounded-full px-2.5 py-0.5">0 records</span>
+      <!-- Active Recording Date & Day Navigation -->
+      <section aria-label="Recording date navigation" class="flex flex-col md:flex-row md:items-end md:justify-between gap-4">
+        <div>
+          <p class="text-xs font-medium text-ink-muted mb-1">Recording date</p>
+          <h1 id="displayDate" class="text-2xl sm:text-3xl font-semibold text-ink tracking-tight leading-tight">Loading...</h1>
+          <p id="dayActivityStatus" class="text-sm text-ink-muted mt-1">Checking records...</p>
         </div>
 
-        <div class="px-4 py-3.5 bg-slate-50/80 border-b border-slate-100">
-          <form id="transactionForm" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end">
-            <div class="sm:col-span-5">
-              <label for="serviceInput" class="block text-[11px] font-medium text-slate-500 mb-1">Service</label>
-              <input type="text" id="serviceInput" placeholder="What was done" autocomplete="off" required
-                class="w-full h-10 px-3 bg-white border border-slate-200 rounded-lg text-sm text-slate-800 placeholder:text-slate-400">
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="inline-flex items-center bg-white border border-hairline rounded-lg p-1 gap-1">
+            <button id="prevDayButton" type="button" aria-label="Previous day" title="Previous day"
+              class="btn-action w-10 h-9 inline-flex items-center justify-center rounded-md text-ink-soft hover:bg-slate-100 hover:text-ink">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m15 18-6-6 6-6"/>
+              </svg>
+            </button>
+            <div class="relative">
+              <label for="recordDate" class="sr-only">Select recording date</label>
+              <input type="date" id="recordDate"
+                class="h-9 px-2.5 bg-transparent border-0 text-sm font-medium text-ink rounded-md focus:ring-0">
             </div>
-            <div class="sm:col-span-2">
-              <label for="cashInput" class="block text-[11px] font-medium text-slate-500 mb-1">Cash (₦)</label>
-              <input type="number" id="cashInput" placeholder="0" min="0" step="0.01"
-                class="w-full h-10 px-3 bg-white border border-slate-200 rounded-lg text-sm text-slate-800 placeholder:text-slate-400">
-            </div>
-            <div class="sm:col-span-2">
-              <label for="transferInput" class="block text-[11px] font-medium text-slate-500 mb-1">Transfer (₦)</label>
-              <input type="number" id="transferInput" placeholder="0" min="0" step="0.01"
-                class="w-full h-10 px-3 bg-white border border-slate-200 rounded-lg text-sm text-slate-800 placeholder:text-slate-400">
-            </div>
-            <div class="sm:col-span-3">
-              <button type="submit"
-                class="btn-press w-full h-10 bg-slate-900 hover:bg-slate-800 text-white text-sm font-medium rounded-lg transition-colors flex items-center justify-center gap-1.5">
-                <i class="bi bi-plus-lg text-xs"></i>
-                Save
-              </button>
-            </div>
-          </form>
-          <p class="text-[11px] text-slate-400 mt-2">Enter amount under Cash or Transfer only.</p>
-        </div>
-
-        <div class="table-wrap">
-          <table class="w-full text-left">
-            <thead>
-              <tr class="border-b border-slate-100">
-                <th class="px-3 sm:px-4 py-2.5 text-[10px] font-heading text-slate-400 uppercase tracking-wider" style="width:50%">Service</th>
-                <th class="px-2 sm:px-4 py-2.5 text-[10px] font-heading text-slate-400 uppercase tracking-wider" style="width:20%">Cash</th>
-                <th class="px-2 sm:px-4 py-2.5 text-[10px] font-heading text-slate-400 uppercase tracking-wider" style="width:20%">Trans</th>
-                <th class="px-2 py-2.5 text-[10px] font-heading text-slate-400 uppercase tracking-wider" style="width:10%"></th>
-              </tr>
-            </thead>
-            <tbody id="transactionTable">
-              <tr>
-                <td colspan="4" class="px-4 py-8 text-center text-sm text-slate-400">No service records yet</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-
-        <div class="px-4 py-3 bg-slate-50/60 border-t border-slate-100 flex items-center justify-between">
-          <span class="text-xs text-slate-500">Total received</span>
-          <span id="totalIncome" class="amount text-sm font-heading text-slate-900">₦0</span>
-        </div>
-      </section>
-
-      <!-- Expenses -->
-      <section class="bg-white rounded-xl border border-slate-200 shadow-soft overflow-hidden">
-        <div class="px-4 py-3.5 border-b border-slate-100 flex items-center justify-between gap-3">
-          <div>
-            <h2 class="text-sm font-heading text-slate-900">Daily Expenses</h2>
-            <p class="text-[11px] text-slate-500 mt-0.5">Deducted from cash only</p>
-          </div>
-          <span id="expenseCount" class="text-[11px] font-medium text-slate-500 bg-slate-50 border border-slate-200 rounded-full px-2.5 py-0.5">0 expenses</span>
-        </div>
-
-        <div class="mx-4 mt-3.5 p-3.5 rounded-lg bg-amber-50 border border-amber-100">
-          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 mb-2.5">
-            <div>
-              <p class="text-xs font-heading text-amber-900">Daily Allowance Suggestions</p>
-              <p class="text-[11px] text-amber-700/80 mt-0.5">Add only if confirmed</p>
-            </div>
-            <button type="button" id="addAllowancesButton"
-              class="btn-press shrink-0 inline-flex items-center gap-1.5 bg-white hover:bg-amber-50 border border-amber-200 text-amber-900 text-xs font-medium px-3 py-1.5 rounded-lg transition-colors">
-              <i class="bi bi-plus-circle"></i>
-              Add allowances
+            <button id="nextDayButton" type="button" aria-label="Next day" title="Next day"
+              class="btn-action w-10 h-9 inline-flex items-center justify-center rounded-md text-ink-soft hover:bg-slate-100 hover:text-ink">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m9 18 6-6-6-6"/>
+              </svg>
             </button>
           </div>
-          <div id="allowancePreview" class="flex flex-wrap gap-1.5"></div>
+
+          <button id="todayButton" type="button"
+            class="btn-action hidden min-h-[44px] px-3.5 bg-white hover:bg-slate-50 border border-hairline text-ink text-sm font-medium rounded-lg">
+            Today
+          </button>
+        </div>
+      </section>
+
+      <!-- Key Daily Snapshot (4 non-redundant metrics with clear visual hierarchy) -->
+      <section aria-label="Daily financial summary" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3.5">
+        <!-- Hero Metric: Cash Remaining -->
+        <div id="heroRemainingCard" class="ledger-sheet lg:col-span-5 p-5 flex flex-col justify-between border-emerald-200 bg-emerald-50/40">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <p class="text-sm font-medium text-ink-soft">Cash remaining</p>
+              <p id="summaryRemaining" class="amount text-3xl sm:text-4xl font-bold text-emerald-700 tracking-tight mt-1">₦0</p>
+            </div>
+            <span id="remainingStatusBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
+              In drawer
+            </span>
+          </div>
+          <div class="mt-4 pt-3 border-t border-hairline/80 flex items-center justify-between text-xs text-ink-muted">
+            <span>Combined revenue today</span>
+            <span id="summaryRevenue" class="amount font-semibold text-ink text-sm">₦0</span>
+          </div>
         </div>
 
-        <div class="px-4 py-3.5 border-b border-slate-100">
-          <form id="expenseForm" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end">
-            <div class="sm:col-span-4">
-              <label for="expenseInput" class="block text-[11px] font-medium text-slate-500 mb-1">Expense</label>
-              <input type="text" id="expenseInput" placeholder="e.g. Transport" required
-                class="w-full h-10 px-3 bg-white border border-slate-200 rounded-lg text-sm text-slate-800 placeholder:text-slate-400">
+        <!-- Supporting Metrics -->
+        <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+          <div class="ledger-sheet p-4 sm:p-5 flex flex-col justify-between">
+            <p class="text-xs font-medium text-ink-muted">Cash received</p>
+            <p id="summaryCash" class="amount text-xl sm:text-2xl font-semibold text-ink mt-2">₦0</p>
+            <p id="cashShareLabel" class="text-xs text-ink-muted mt-2">0% of revenue</p>
+          </div>
+
+          <div class="ledger-sheet p-4 sm:p-5 flex flex-col justify-between">
+            <p class="text-xs font-medium text-ink-muted">Transfer received</p>
+            <p id="summaryTransfer" class="amount text-xl sm:text-2xl font-semibold text-ink mt-2">₦0</p>
+            <p id="transferShareLabel" class="text-xs text-ink-muted mt-2">0% of revenue</p>
+          </div>
+
+          <div class="ledger-sheet p-4 sm:p-5 flex flex-col justify-between">
+            <p class="text-xs font-medium text-ink-muted">Total expenses</p>
+            <p id="summaryExpenses" class="amount text-xl sm:text-2xl font-semibold text-crimson-700 mt-2">-₦0</p>
+            <p class="text-xs text-ink-muted mt-2">Deducted from cash</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Main 2-Column Workspace -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- Left Primary Column: Entry & Itemized Ledgers -->
+        <div class="lg:col-span-7 space-y-6">
+
+          <!-- Service Records -->
+          <section aria-labelledby="services-heading" class="ledger-sheet overflow-hidden">
+            <div class="px-5 py-4 border-b border-hairline flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center gap-2.5">
+                <h2 id="services-heading" class="text-base font-semibold text-ink">Service records</h2>
+                <span id="transactionCount" class="text-xs font-medium text-ink-soft bg-slate-100 border border-hairline rounded-full px-2.5 py-0.5">0 records</span>
+              </div>
+
+              <!-- Channel Filter -->
+              <div class="inline-flex items-center bg-slate-100 border border-hairline rounded-lg p-0.5" role="group" aria-label="Filter service records by payment method">
+                <button type="button" data-filter="all" aria-pressed="true"
+                  class="filter-btn px-2.5 py-1.5 text-xs font-medium rounded-md bg-white text-ink shadow-sm">All</button>
+                <button type="button" data-filter="cash" aria-pressed="false"
+                  class="filter-btn px-2.5 py-1.5 text-xs font-medium rounded-md text-ink-muted hover:text-ink">Cash</button>
+                <button type="button" data-filter="transfer" aria-pressed="false"
+                  class="filter-btn px-2.5 py-1.5 text-xs font-medium rounded-md text-ink-muted hover:text-ink">Transfer</button>
+              </div>
             </div>
-            <div class="sm:col-span-3">
-              <label for="personInput" class="block text-[11px] font-medium text-slate-500 mb-1">Person</label>
-              <input type="text" id="personInput" placeholder="e.g. Elijah" required
-                class="w-full h-10 px-3 bg-white border border-slate-200 rounded-lg text-sm text-slate-800 placeholder:text-slate-400">
+
+            <!-- Add / Edit Service Form -->
+            <div class="p-5 bg-[#F8FAFC] border-b border-hairline">
+              <form id="transactionForm" novalidate class="space-y-3">
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+                  <div class="sm:col-span-5">
+                    <label for="serviceInput" class="block text-xs font-medium text-ink-soft mb-1.5">Service description</label>
+                    <input type="text" id="serviceInput" placeholder="e.g. Haircut, braiding" autocomplete="off" required
+                      class="field-input w-full px-3 text-sm">
+                  </div>
+
+                  <div class="sm:col-span-3">
+                    <label for="serviceAmountInput" class="block text-xs font-medium text-ink-soft mb-1.5">Amount (₦)</label>
+                    <input type="number" id="serviceAmountInput" placeholder="0" min="0" step="0.01" inputmode="decimal" required
+                      class="field-input amount w-full px-3 text-sm">
+                  </div>
+
+                  <div class="sm:col-span-4">
+                    <span id="paymentMethodLabel" class="block text-xs font-medium text-ink-soft mb-1.5">Payment method</span>
+                    <div class="segment-group" role="radiogroup" aria-labelledby="paymentMethodLabel">
+                      <button type="button" id="methodCashBtn" role="radio" aria-checked="true" data-method="cash" class="segment-btn">
+                        Cash
+                      </button>
+                      <button type="button" id="methodTransferBtn" role="radio" aria-checked="false" data-method="transfer" class="segment-btn">
+                        Transfer
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+                  <p id="transactionError" role="alert" class="text-xs font-medium text-crimson-700 min-h-[18px]"></p>
+                  <div class="flex items-center gap-2 ml-auto">
+                    <button type="button" id="cancelEditTransactionBtn"
+                      class="btn-action hidden min-h-[44px] px-4 bg-white hover:bg-slate-50 border border-hairline text-ink text-sm font-medium rounded-lg">
+                      Cancel
+                    </button>
+                    <button type="submit" id="saveTransactionBtn"
+                      class="btn-action min-h-[44px] px-5 bg-ink hover:bg-[#13253E] text-white text-sm font-medium rounded-lg inline-flex items-center justify-center gap-2">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M12 5v14M5 12h14"/>
+                      </svg>
+                      <span>Add service</span>
+                    </button>
+                  </div>
+                </div>
+              </form>
             </div>
-            <div class="sm:col-span-2">
-              <label for="expenseAmount" class="block text-[11px] font-medium text-slate-500 mb-1">Amount (₦)</label>
-              <input type="number" id="expenseAmount" placeholder="0" min="0" step="0.01" required
-                class="w-full h-10 px-3 bg-white border border-slate-200 rounded-lg text-sm text-slate-800 placeholder:text-slate-400">
+
+            <!-- Service Table -->
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-hairline bg-white">
+                    <th scope="col" class="px-5 py-3 text-xs font-semibold text-ink-muted">Service</th>
+                    <th scope="col" class="px-3 py-3 text-xs font-semibold text-ink-muted text-right sm:hidden">Amount</th>
+                    <th scope="col" class="hidden sm:table-cell px-4 py-3 text-xs font-semibold text-ink-muted text-right w-28">Cash</th>
+                    <th scope="col" class="hidden sm:table-cell px-4 py-3 text-xs font-semibold text-ink-muted text-right w-28">Transfer</th>
+                    <th scope="col" class="px-3 py-3 text-xs font-semibold text-ink-muted text-right w-24">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="transactionTable" class="divide-y divide-slate-100">
+                  <tr>
+                    <td colspan="4" class="px-5 py-10 text-center text-sm text-ink-muted">No service records yet for this day.</td>
+                  </tr>
+                </tbody>
+              </table>
             </div>
-            <div class="sm:col-span-3">
-              <button type="submit"
-                class="btn-press w-full h-10 bg-slate-900 hover:bg-slate-800 text-white text-sm font-medium rounded-lg transition-colors flex items-center justify-center gap-1.5">
-                <i class="bi bi-plus-lg text-xs"></i>
-                Save
+
+            <div class="px-5 py-3.5 bg-[#F8FAFC] border-t border-hairline flex items-center justify-between">
+              <span class="text-xs font-medium text-ink-muted">Total received</span>
+              <span id="totalIncome" class="amount text-sm font-semibold text-ink">₦0</span>
+            </div>
+          </section>
+
+          <!-- Daily Expenses -->
+          <section aria-labelledby="expenses-heading" class="ledger-sheet overflow-hidden">
+            <div class="px-5 py-4 border-b border-hairline flex items-center justify-between gap-3">
+              <div>
+                <h2 id="expenses-heading" class="text-base font-semibold text-ink">Daily expenses</h2>
+                <p class="text-xs text-ink-muted mt-0.5">Paid out of daily cash drawer</p>
+              </div>
+              <span id="expenseCount" class="text-xs font-medium text-ink-soft bg-slate-100 border border-hairline rounded-full px-2.5 py-0.5">0 expenses</span>
+            </div>
+
+            <!-- Daily Allowance Suggestions -->
+            <div class="mx-5 mt-4 p-4 rounded-lg bg-[#FFFBEB] border border-[#FDE68A]">
+              <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-3">
+                <div>
+                  <p class="text-xs font-semibold text-[#92400E]">Daily allowance suggestions</p>
+                  <p class="text-xs text-[#92400E]/90 mt-0.5">Confirm before adding to today’s cash expenses</p>
+                </div>
+                <button type="button" id="addAllowancesButton"
+                  class="btn-action shrink-0 inline-flex items-center justify-center gap-1.5 min-h-[38px] px-3.5 bg-white hover:bg-amber-50 border border-[#FCD34D] text-[#92400E] text-xs font-semibold rounded-lg">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="9"/>
+                    <path d="M12 8v8M8 12h8"/>
+                  </svg>
+                  <span>Add allowances</span>
+                </button>
+              </div>
+              <div id="allowancePreview" class="flex flex-wrap gap-1.5"></div>
+            </div>
+
+            <!-- Add / Edit Expense Form -->
+            <div class="p-5 border-b border-hairline">
+              <form id="expenseForm" novalidate class="space-y-3">
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+                  <div class="sm:col-span-5">
+                    <label for="expenseInput" class="block text-xs font-medium text-ink-soft mb-1.5">Expense item</label>
+                    <input type="text" id="expenseInput" placeholder="e.g. Fuel, supplies" required
+                      class="field-input w-full px-3 text-sm">
+                  </div>
+                  <div class="sm:col-span-4">
+                    <label for="personInput" class="block text-xs font-medium text-ink-soft mb-1.5">Paid to / Person</label>
+                    <input type="text" id="personInput" placeholder="e.g. Elijah" required
+                      class="field-input w-full px-3 text-sm">
+                  </div>
+                  <div class="sm:col-span-3">
+                    <label for="expenseAmount" class="block text-xs font-medium text-ink-soft mb-1.5">Amount (₦)</label>
+                    <input type="number" id="expenseAmount" placeholder="0" min="0" step="0.01" inputmode="decimal" required
+                      class="field-input amount w-full px-3 text-sm">
+                  </div>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+                  <p id="expenseError" role="alert" class="text-xs font-medium text-crimson-700 min-h-[18px]"></p>
+                  <div class="flex items-center gap-2 ml-auto">
+                    <button type="button" id="cancelEditExpenseBtn"
+                      class="btn-action hidden min-h-[44px] px-4 bg-white hover:bg-slate-50 border border-hairline text-ink text-sm font-medium rounded-lg">
+                      Cancel
+                    </button>
+                    <button type="submit" id="saveExpenseBtn"
+                      class="btn-action min-h-[44px] px-5 bg-ink hover:bg-[#13253E] text-white text-sm font-medium rounded-lg inline-flex items-center justify-center gap-2">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M12 5v14M5 12h14"/>
+                      </svg>
+                      <span>Add expense</span>
+                    </button>
+                  </div>
+                </div>
+              </form>
+            </div>
+
+            <!-- Expense Table -->
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-hairline bg-white">
+                    <th scope="col" class="px-5 py-3 text-xs font-semibold text-ink-muted">Expense</th>
+                    <th scope="col" class="px-3 py-3 text-xs font-semibold text-ink-muted">Person</th>
+                    <th scope="col" class="px-3 py-3 text-xs font-semibold text-ink-muted text-right w-28">Amount</th>
+                    <th scope="col" class="px-3 py-3 text-xs font-semibold text-ink-muted text-right w-24">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="expenseTable" class="divide-y divide-slate-100">
+                  <tr>
+                    <td colspan="4" class="px-5 py-10 text-center text-sm text-ink-muted">No expenses recorded for this day.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="px-5 py-3.5 bg-[#F8FAFC] border-t border-hairline flex items-center justify-between">
+              <span class="text-xs font-medium text-ink-muted">Total expenses</span>
+              <span id="totalExpenses" class="amount text-sm font-semibold text-crimson-700">-₦0</span>
+            </div>
+          </section>
+        </div>
+
+        <!-- Right Sticky Rail: Reconciliation, Weekly Overview, History & Data Tools -->
+        <aside aria-label="Reconciliation and history" class="lg:col-span-5 space-y-6 lg:sticky lg:top-24">
+
+          <!-- Cash Drawer Reconciliation -->
+          <section aria-labelledby="reconciliation-heading" class="ledger-sheet p-5">
+            <h2 id="reconciliation-heading" class="text-base font-semibold text-ink">Cash drawer reconciliation</h2>
+            <p class="text-xs text-ink-muted mt-0.5 mb-4">Physical cash expected at close of day</p>
+
+            <dl class="space-y-0 text-sm">
+              <div class="flex items-center justify-between py-2.5">
+                <dt class="text-ink-muted">Cash received</dt>
+                <dd id="calculationCash" class="amount font-medium text-ink">₦0</dd>
+              </div>
+              <div class="flex items-center justify-between py-2.5 border-t border-slate-100">
+                <dt class="text-ink-muted">Less: Daily expenses</dt>
+                <dd id="calculationExpenses" class="amount font-medium text-crimson-700">-₦0</dd>
+              </div>
+              <div id="calculationRemainingRow" class="flex items-center justify-between py-3 px-3.5 mt-2 bg-emerald-50 rounded-lg border border-emerald-200">
+                <dt id="calculationRemainingLabel" class="font-semibold text-emerald-800">Final cash balance</dt>
+                <dd id="calculationRemaining" class="amount text-base font-bold text-emerald-700">₦0</dd>
+              </div>
+              <div class="flex items-center justify-between pt-3 mt-3 border-t border-hairline text-xs text-ink-muted">
+                <dt>Bank transfers (not in drawer)</dt>
+                <dd id="reconcileTransferNote" class="amount font-semibold text-ink">₦0</dd>
+              </div>
+            </dl>
+          </section>
+
+          <!-- Weekly Summary -->
+          <section aria-labelledby="weekly-heading" class="ledger-sheet p-5">
+            <div class="flex items-baseline justify-between gap-2 mb-3">
+              <h2 id="weekly-heading" class="text-base font-semibold text-ink">This week</h2>
+              <span id="weekRangeLabel" class="text-xs font-medium text-ink-muted">—</span>
+            </div>
+
+            <dl class="space-y-0 text-sm">
+              <div class="flex items-center justify-between py-2">
+                <dt class="text-ink-muted">Cash received</dt>
+                <dd id="weekCash" class="amount font-medium text-ink">₦0</dd>
+              </div>
+              <div class="flex items-center justify-between py-2 border-t border-slate-100">
+                <dt class="text-ink-muted">Transfer received</dt>
+                <dd id="weekTransfer" class="amount font-medium text-ink">₦0</dd>
+              </div>
+              <div class="flex items-center justify-between py-2 border-t border-slate-100">
+                <dt class="text-ink-muted">Combined revenue</dt>
+                <dd id="weekRevenue" class="amount font-semibold text-ink">₦0</dd>
+              </div>
+              <div class="flex items-center justify-between py-2 border-t border-slate-100">
+                <dt class="text-ink-muted">Total expenses</dt>
+                <dd id="weekExpenses" class="amount font-medium text-crimson-700">-₦0</dd>
+              </div>
+              <div class="flex items-center justify-between py-2.5 px-3.5 mt-2 bg-[#F8FAFC] rounded-lg border border-hairline">
+                <dt class="font-semibold text-ink">Net cash (week)</dt>
+                <dd id="weekRemaining" class="amount font-bold text-ink">₦0</dd>
+              </div>
+            </dl>
+          </section>
+
+          <!-- Recent Days -->
+          <section aria-labelledby="history-heading" class="ledger-sheet overflow-hidden">
+            <div class="px-5 py-4 border-b border-hairline flex items-center justify-between gap-2">
+              <div>
+                <h2 id="history-heading" class="text-base font-semibold text-ink">Recent days</h2>
+                <p class="text-xs text-ink-muted mt-0.5">Select a day to review or edit</p>
+              </div>
+              <button id="toggleHistoryButton" type="button" class="hidden text-xs font-semibold text-ink hover:underline">
+                Show all
               </button>
             </div>
-          </form>
-        </div>
+            <div id="historyList" class="divide-y divide-slate-100 max-h-80 overflow-y-auto">
+              <div class="px-5 py-8 text-center text-sm text-ink-muted">No recorded days yet.</div>
+            </div>
+          </section>
 
-        <div class="table-wrap">
-          <table class="w-full text-left">
-            <thead>
-              <tr class="border-b border-slate-100">
-                <th class="px-3 sm:px-4 py-2.5 text-[10px] font-heading text-slate-400 uppercase tracking-wider" style="width:40%">Expense</th>
-                <th class="px-2 sm:px-4 py-2.5 text-[10px] font-heading text-slate-400 uppercase tracking-wider" style="width:25%">Person</th>
-                <th class="px-2 sm:px-4 py-2.5 text-[10px] font-heading text-slate-400 uppercase tracking-wider" style="width:25%">Amount</th>
-                <th class="px-2 py-2.5 text-[10px] font-heading text-slate-400 uppercase tracking-wider" style="width:10%"></th>
-              </tr>
-            </thead>
-            <tbody id="expenseTable">
-              <tr>
-                <td colspan="4" class="px-4 py-8 text-center text-sm text-slate-400">No expenses yet</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
+          <!-- Backup & Day Management -->
+          <section aria-label="Backup and day controls" class="ledger-sheet p-5 space-y-3">
+            <h2 class="text-sm font-semibold text-ink">Records &amp; backup</h2>
+            <p class="text-xs text-ink-muted">Stored locally in this browser. Export a backup regularly.</p>
+            <div class="grid grid-cols-2 gap-2.5 pt-1">
+              <button id="exportButton" type="button"
+                class="btn-action min-h-[42px] px-3 bg-white hover:bg-slate-50 border border-hairline text-ink text-xs font-semibold rounded-lg inline-flex items-center justify-center gap-1.5">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>
+                </svg>
+                <span>Export JSON</span>
+              </button>
+              <button id="importButton" type="button"
+                class="btn-action min-h-[42px] px-3 bg-white hover:bg-slate-50 border border-hairline text-ink text-xs font-semibold rounded-lg inline-flex items-center justify-center gap-1.5">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/>
+                </svg>
+                <span>Restore JSON</span>
+              </button>
+              <input type="file" id="importFile" accept=".json,application/json" hidden>
+            </div>
+            <button id="clearButton" type="button"
+              class="btn-action w-full min-h-[42px] px-3 bg-white hover:bg-crimson-50 border border-crimson-200 text-crimson-700 text-xs font-semibold rounded-lg inline-flex items-center justify-center gap-1.5">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 6h18M8 6V4h8v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+              </svg>
+              <span>Clear selected day</span>
+            </button>
+          </section>
 
-        <div class="px-4 py-3 bg-slate-50/60 border-t border-slate-100 flex items-center justify-between">
-          <span class="text-xs text-slate-500">Total expenses</span>
-          <span id="totalExpenses" class="amount text-sm font-heading text-rose-600">-₦0</span>
-        </div>
-      </section>
-
-      <!-- Cash Balance -->
-      <section class="bg-white rounded-xl border border-slate-200 shadow-soft p-4">
-        <h2 class="text-sm font-heading text-slate-900 mb-3">Cash Balance</h2>
-        <div class="space-y-0">
-          <div class="flex items-center justify-between py-2">
-            <span class="text-sm text-slate-500">Total cash received</span>
-            <span id="calculationCash" class="amount text-sm font-medium text-slate-800">₦0</span>
-          </div>
-          <div class="flex items-center justify-between py-2 border-t border-slate-100">
-            <span class="text-sm text-slate-500">Less: Daily expenses</span>
-            <span id="calculationExpenses" class="amount text-sm font-medium text-rose-600">-₦0</span>
-          </div>
-          <div class="flex items-center justify-between py-2.5 px-3 mt-1 bg-emerald-50 rounded-lg border border-emerald-100">
-            <span class="text-sm font-heading text-emerald-800">Final cash balance</span>
-            <span id="calculationRemaining" class="amount text-sm font-heading text-emerald-700">₦0</span>
-          </div>
-        </div>
-      </section>
-
-      <!-- Weekly Summary -->
-      <section class="bg-white rounded-xl border border-slate-200 shadow-soft p-4">
-        <h2 class="text-sm font-heading text-slate-900 mb-1">This Week Summary</h2>
-        <p class="text-[11px] text-slate-500 mb-3" id="weekRangeLabel">—</p>
-        <div class="space-y-0 text-sm">
-          <div class="flex items-center justify-between py-2">
-            <span class="text-slate-500">Total Cash Received</span>
-            <span id="weekCash" class="amount font-medium text-slate-800">₦0</span>
-          </div>
-          <div class="flex items-center justify-between py-2 border-t border-slate-100">
-            <span class="text-slate-500">Total Transfer Received</span>
-            <span id="weekTransfer" class="amount font-medium text-slate-800">₦0</span>
-          </div>
-          <div class="flex items-center justify-between py-2 border-t border-slate-100">
-            <span class="text-slate-500">Combined Revenue</span>
-            <span id="weekRevenue" class="amount font-medium text-slate-800">₦0</span>
-          </div>
-          <div class="flex items-center justify-between py-2 border-t border-slate-100">
-            <span class="text-slate-500">Total Expenses</span>
-            <span id="weekExpenses" class="amount font-medium text-rose-600">-₦0</span>
-          </div>
-          <div class="flex items-center justify-between py-2.5 px-3 mt-1 bg-slate-50 rounded-lg border border-slate-100">
-            <span class="font-heading text-slate-800">Cash Remaining (week)</span>
-            <span id="weekRemaining" class="amount font-heading text-slate-900">₦0</span>
-          </div>
-        </div>
-      </section>
-
-      <!-- Day-to-day History -->
-      <section class="bg-white rounded-xl border border-slate-200 shadow-soft overflow-hidden">
-        <div class="px-4 py-3.5 border-b border-slate-100">
-          <h2 class="text-sm font-heading text-slate-900">Recent Days</h2>
-          <p class="text-[11px] text-slate-500 mt-0.5">Tap a day to view its records</p>
-        </div>
-        <div id="historyList" class="divide-y divide-slate-100">
-          <div class="px-4 py-6 text-center text-sm text-slate-400">No previous records yet</div>
-        </div>
-      </section>
-
-      <!-- Actions -->
-      <section class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 pt-1 pb-6">
-        <div class="flex flex-wrap gap-2">
-          <button id="exportButton" type="button"
-            class="btn-press inline-flex items-center gap-1.5 bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-medium px-3 py-2 rounded-lg transition-colors">
-            <i class="bi bi-download"></i>
-            Export Backup
-          </button>
-          <button id="importButton" type="button"
-            class="btn-press inline-flex items-center gap-1.5 bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-medium px-3 py-2 rounded-lg transition-colors">
-            <i class="bi bi-upload"></i>
-            Restore Backup
-          </button>
-          <input type="file" id="importFile" accept=".json,application/json" hidden>
-        </div>
-        <button id="clearButton" type="button"
-          class="btn-press inline-flex items-center gap-1.5 bg-white hover:bg-rose-50 border border-rose-200 text-rose-600 text-xs font-medium px-3 py-2 rounded-lg transition-colors">
-          <i class="bi bi-trash3"></i>
-          Clear this day
-        </button>
-      </section>
-
-      <p class="text-center text-[11px] text-slate-400 pb-4">
-        Records are stored on this device only
-      </p>
+        </aside>
+      </div>
     </main>
   </div>
 
-  <!-- Print / PDF Receipt -->
-  <div id="printReceipt" class="hidden">
-    <div class="receipt-sheet" style="padding: 8px 4px;">
-      <div style="text-align:center;margin-bottom:20px;">
-        <div style="font-size:10px;font-weight:500;letter-spacing:0.12em;color:#64748b;text-transform:uppercase;margin-bottom:6px;">Daily Financial Record</div>
-        <div style="font-size:18px;font-weight:500;color:#0f172a;letter-spacing:-0.02em;margin-bottom:4px;">End of Day Statement</div>
-        <div id="printDate" style="font-size:12px;color:#475569;font-weight:300;"></div>
-      </div>
-      <div style="display:flex;justify-content:space-between;align-items:center;background:#f8fafc;border:1px solid #e2e8f0;border-radius:6px;padding:10px 12px;margin-bottom:18px;">
+  <!-- Print & PDF End-of-Day Statement -->
+  <div id="printReceipt" class="hidden" aria-hidden="true">
+    <div class="receipt-sheet" style="padding: 12px 4px;">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #0B192C;padding-bottom:14px;margin-bottom:16px;">
         <div>
-          <div style="font-size:9px;color:#94a3b8;font-weight:500;text-transform:uppercase;letter-spacing:0.04em;">Reference</div>
-          <div id="printRef" style="font-size:12px;font-weight:500;color:#0f172a;font-variant-numeric:tabular-nums;margin-top:2px;"></div>
+          <div style="font-size:11px;font-weight:600;color:#475569;letter-spacing:0.04em;">Daily Financial Record</div>
+          <div style="font-size:20px;font-weight:700;color:#0B192C;margin-top:2px;">End of Day Statement</div>
+          <div id="printDate" style="font-size:13px;color:#334155;margin-top:4px;"></div>
         </div>
         <div style="text-align:right;">
-          <div style="font-size:9px;color:#94a3b8;font-weight:500;text-transform:uppercase;letter-spacing:0.04em;">Status</div>
-          <div style="font-size:12px;font-weight:500;color:#059669;margin-top:2px;">Completed</div>
+          <div style="font-size:11px;color:#475569;">Reference</div>
+          <div id="printRef" style="font-size:12.5px;font-weight:700;color:#0B192C;font-variant-numeric:tabular-nums;margin-top:2px;"></div>
+          <div style="display:inline-block;margin-top:6px;padding:2px 8px;border-radius:999px;background:#ECFDF5;color:#047857;font-size:11px;font-weight:600;">Verified</div>
         </div>
       </div>
-      <div style="margin-bottom:6px;">
-        <div style="font-size:9px;font-weight:500;color:#94a3b8;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:8px;">Summary</div>
+
+      <div style="margin-bottom:18px;">
+        <div style="font-size:12px;font-weight:700;color:#0B192C;margin-bottom:6px;">Financial Summary</div>
         <div class="receipt-row"><span class="label">Total Cash Received</span><span class="value" id="printCash">₦0</span></div>
         <div class="receipt-row"><span class="label">Total Transfer Received</span><span class="value" id="printTransfer">₦0</span></div>
-        <hr class="receipt-divider">
-        <div class="receipt-row highlight"><span class="label">Combined Revenue</span><span class="value" id="printRevenue">₦0</span></div>
-        <hr class="receipt-divider">
-        <div class="receipt-row"><span class="label">Total Expenses</span><span class="value" id="printExpenses" style="color:#be123c;">-₦0</span></div>
-        <div class="receipt-row highlight" style="background:#ecfdf5;"><span class="label" style="color:#047857;">Cash Remaining</span><span class="value" id="printRemaining" style="color:#047857;">₦0</span></div>
-        <div class="receipt-row emphasis" style="margin-top:8px;"><span class="label">Transfer Recorded</span><span class="value" id="printTransferFinal">₦0</span></div>
+        <div class="receipt-row highlight"><span class="label" style="color:#0B192C;font-weight:600;">Combined Revenue</span><span class="value" id="printRevenue" style="font-size:15px;">₦0</span></div>
+        <div class="receipt-row"><span class="label">Total Cash Expenses</span><span class="value" id="printExpenses" style="color:#BE123C;">-₦0</span></div>
+        <div id="printRemainingRow" class="receipt-row highlight positive">
+          <span class="label" id="printRemainingLabel" style="color:#065F46;font-weight:600;">Cash Remaining in Drawer</span>
+          <span class="value" id="printRemaining" style="color:#047857;font-size:15px;">₦0</span>
+        </div>
+        <div class="receipt-row"><span class="label">Transfer Recorded</span><span class="value" id="printTransferFinal">₦0</span></div>
       </div>
-      <div style="margin-top:28px;padding-top:14px;border-top:1px solid #e2e8f0;text-align:center;">
-        <p style="font-size:11px;color:#64748b;line-height:1.5;margin:0;font-weight:300;">This daily financial record has been completed and verified.</p>
-        <p style="font-size:10px;color:#94a3b8;margin:8px 0 0;font-weight:300;">Generated on <span id="printGenerated"></span></p>
+
+      <div id="printServicesSection" style="margin-bottom:16px;">
+        <div style="font-size:12px;font-weight:700;color:#0B192C;margin-bottom:4px;">Service Records</div>
+        <table class="receipt-table">
+          <thead>
+            <tr>
+              <th>Service</th>
+              <th class="num">Cash</th>
+              <th class="num">Transfer</th>
+            </tr>
+          </thead>
+          <tbody id="printServicesBody"></tbody>
+        </table>
+      </div>
+
+      <div id="printExpensesSection" style="margin-bottom:16px;">
+        <div style="font-size:12px;font-weight:700;color:#0B192C;margin-bottom:4px;">Daily Expenses</div>
+        <table class="receipt-table">
+          <thead>
+            <tr>
+              <th>Expense</th>
+              <th>Person</th>
+              <th class="num">Amount</th>
+            </tr>
+          </thead>
+          <tbody id="printExpensesBody"></tbody>
+        </table>
+      </div>
+
+      <div style="margin-top:22px;padding-top:12px;border-top:1px solid #DDE3EA;display:flex;justify-content:space-between;font-size:10.5px;color:#475569;">
+        <span>Daily Financial Record · Local Cashbook</span>
+        <span>Generated on <span id="printGenerated"></span></span>
       </div>
     </div>
   </div>
 
-  <div id="toast" class="toast fixed bottom-5 left-1/2 z-50 bg-slate-900 text-white text-sm font-medium px-4 py-2.5 rounded-lg shadow-lg pointer-events-none max-w-[90vw] truncate"></div>
+  <!-- Live Status Toast -->
+  <div id="toast" role="status" aria-live="polite" aria-atomic="true"
+    class="toast fixed bottom-5 left-1/2 z-50 bg-ink text-white text-sm font-medium px-4 py-2.5 rounded-lg shadow-lg max-w-[90vw] truncate">
+  </div>
 
-  <div id="confirmModal" class="modal-backdrop fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40">
-    <div class="modal-panel bg-white rounded-xl shadow-lg w-full max-w-sm overflow-hidden">
+  <!-- Accessible Confirmation Dialog -->
+  <div id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-describedby="modalMessage"
+    class="modal-backdrop fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink/45 backdrop-blur-[1px]">
+    <div class="modal-panel bg-white border border-hairline rounded-xl shadow-xl w-full max-w-sm overflow-hidden">
       <div class="p-5">
-        <div id="modalIconWrap" class="w-10 h-10 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center mb-3.5">
-          <i class="bi bi-question-circle text-lg" id="modalIcon"></i>
+        <div id="modalIconWrap" class="w-10 h-10 rounded-full bg-slate-100 text-ink flex items-center justify-center mb-3.5" aria-hidden="true">
+          <svg id="modalIconSvg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3M12 17h.01"/>
+          </svg>
         </div>
-        <h3 id="modalTitle" class="text-sm font-heading text-slate-900 mb-1">Confirm</h3>
-        <p id="modalMessage" class="text-sm text-slate-500 leading-relaxed"></p>
+        <h3 id="modalTitle" class="text-base font-semibold text-ink mb-1">Confirm</h3>
+        <p id="modalMessage" class="text-sm text-ink-muted leading-relaxed"></p>
       </div>
-      <div class="px-5 pb-5 flex gap-2">
-        <button id="modalCancel" type="button" class="btn-press flex-1 h-10 bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-medium rounded-lg transition-colors">Cancel</button>
-        <button id="modalConfirm" type="button" class="btn-press flex-1 h-10 bg-slate-900 hover:bg-slate-800 text-white text-sm font-medium rounded-lg transition-colors">Confirm</button>
+      <div class="px-5 pb-5 flex gap-2.5">
+        <button id="modalCancel" type="button"
+          class="btn-action flex-1 min-h-[44px] bg-slate-100 hover:bg-slate-200 text-ink text-sm font-medium rounded-lg">
+          Cancel
+        </button>
+        <button id="modalConfirm" type="button"
+          class="btn-action flex-1 min-h-[44px] bg-ink hover:bg-[#13253E] text-white text-sm font-medium rounded-lg">
+          Confirm
+        </button>
       </div>
     </div>
   </div>
 
   <script>
-    const STORAGE_KEY = "dailyRecordBook_v1";
+    (function () {
+      "use strict";
 
-    const elements = {
-      date: document.getElementById("recordDate"),
-      displayDate: document.getElementById("displayDate"),
-      transactionForm: document.getElementById("transactionForm"),
-      service: document.getElementById("serviceInput"),
-      cash: document.getElementById("cashInput"),
-      transfer: document.getElementById("transferInput"),
-      transactionTable: document.getElementById("transactionTable"),
-      transactionCount: document.getElementById("transactionCount"),
-      totalIncome: document.getElementById("totalIncome"),
-      expenseForm: document.getElementById("expenseForm"),
-      expense: document.getElementById("expenseInput"),
-      person: document.getElementById("personInput"),
-      expenseAmount: document.getElementById("expenseAmount"),
-      expenseTable: document.getElementById("expenseTable"),
-      expenseCount: document.getElementById("expenseCount"),
-      totalExpenses: document.getElementById("totalExpenses"),
-      allowancePreview: document.getElementById("allowancePreview"),
-      addAllowancesButton: document.getElementById("addAllowancesButton"),
-      summaryCash: document.getElementById("summaryCash"),
-      summaryTransfer: document.getElementById("summaryTransfer"),
-      summaryRevenue: document.getElementById("summaryRevenue"),
-      summaryExpenses: document.getElementById("summaryExpenses"),
-      summaryRemaining: document.getElementById("summaryRemaining"),
-      summaryTransferFinal: document.getElementById("summaryTransferFinal"),
-      calculationCash: document.getElementById("calculationCash"),
-      calculationExpenses: document.getElementById("calculationExpenses"),
-      calculationRemaining: document.getElementById("calculationRemaining"),
-      printButton: document.getElementById("printButton"),
-      downloadPdfButton: document.getElementById("downloadPdfButton"),
-      exportButton: document.getElementById("exportButton"),
-      importButton: document.getElementById("importButton"),
-      importFile: document.getElementById("importFile"),
-      clearButton: document.getElementById("clearButton"),
-      toast: document.getElementById("toast"),
-      printDate: document.getElementById("printDate"),
-      printRef: document.getElementById("printRef"),
-      printCash: document.getElementById("printCash"),
-      printTransfer: document.getElementById("printTransfer"),
-      printRevenue: document.getElementById("printRevenue"),
-      printExpenses: document.getElementById("printExpenses"),
-      printRemaining: document.getElementById("printRemaining"),
-      printTransferFinal: document.getElementById("printTransferFinal"),
-      printGenerated: document.getElementById("printGenerated"),
-      confirmModal: document.getElementById("confirmModal"),
-      modalTitle: document.getElementById("modalTitle"),
-      modalMessage: document.getElementById("modalMessage"),
-      modalIcon: document.getElementById("modalIcon"),
-      modalIconWrap: document.getElementById("modalIconWrap"),
-      modalCancel: document.getElementById("modalCancel"),
-      modalConfirm: document.getElementById("modalConfirm"),
-      weekRangeLabel: document.getElementById("weekRangeLabel"),
-      weekCash: document.getElementById("weekCash"),
-      weekTransfer: document.getElementById("weekTransfer"),
-      weekRevenue: document.getElementById("weekRevenue"),
-      weekExpenses: document.getElementById("weekExpenses"),
-      weekRemaining: document.getElementById("weekRemaining"),
-      historyList: document.getElementById("historyList")
-    };
+      const STORAGE_KEY = "dailyRecordBook_v1";
 
-    let database = loadDatabase();
-    let confirmCallback = null;
+      const elements = {
+        date: document.getElementById("recordDate"),
+        displayDate: document.getElementById("displayDate"),
+        dayActivityStatus: document.getElementById("dayActivityStatus"),
+        prevDayButton: document.getElementById("prevDayButton"),
+        nextDayButton: document.getElementById("nextDayButton"),
+        todayButton: document.getElementById("todayButton"),
 
-    function getLocalDate() {
-      const now = new Date();
-      return now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0") + "-" + String(now.getDate()).padStart(2, "0");
-    }
+        heroRemainingCard: document.getElementById("heroRemainingCard"),
+        remainingStatusBadge: document.getElementById("remainingStatusBadge"),
+        summaryCash: document.getElementById("summaryCash"),
+        summaryTransfer: document.getElementById("summaryTransfer"),
+        summaryRevenue: document.getElementById("summaryRevenue"),
+        summaryExpenses: document.getElementById("summaryExpenses"),
+        summaryRemaining: document.getElementById("summaryRemaining"),
+        cashShareLabel: document.getElementById("cashShareLabel"),
+        transferShareLabel: document.getElementById("transferShareLabel"),
 
-    function loadDatabase() {
-      try {
-        const saved = localStorage.getItem(STORAGE_KEY);
-        return saved ? JSON.parse(saved) : {};
-      } catch (e) {
-        return {};
-      }
-    }
+        transactionForm: document.getElementById("transactionForm"),
+        serviceInput: document.getElementById("serviceInput"),
+        serviceAmountInput: document.getElementById("serviceAmountInput"),
+        methodCashBtn: document.getElementById("methodCashBtn"),
+        methodTransferBtn: document.getElementById("methodTransferBtn"),
+        transactionError: document.getElementById("transactionError"),
+        saveTransactionBtn: document.getElementById("saveTransactionBtn"),
+        cancelEditTransactionBtn: document.getElementById("cancelEditTransactionBtn"),
+        transactionTable: document.getElementById("transactionTable"),
+        transactionCount: document.getElementById("transactionCount"),
+        totalIncome: document.getElementById("totalIncome"),
+        filterButtons: document.querySelectorAll(".filter-btn"),
 
-    function saveDatabase() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(database));
-      } catch (e) {
-        showToast("Unable to save records.");
-      }
-    }
+        expenseForm: document.getElementById("expenseForm"),
+        expenseInput: document.getElementById("expenseInput"),
+        personInput: document.getElementById("personInput"),
+        expenseAmount: document.getElementById("expenseAmount"),
+        expenseError: document.getElementById("expenseError"),
+        saveExpenseBtn: document.getElementById("saveExpenseBtn"),
+        cancelEditExpenseBtn: document.getElementById("cancelEditExpenseBtn"),
+        expenseTable: document.getElementById("expenseTable"),
+        expenseCount: document.getElementById("expenseCount"),
+        totalExpenses: document.getElementById("totalExpenses"),
+        allowancePreview: document.getElementById("allowancePreview"),
+        addAllowancesButton: document.getElementById("addAllowancesButton"),
 
-    function getCurrentRecord() {
-      const date = elements.date.value;
-      if (!database[date]) {
-        database[date] = { transactions: [], expenses: [], allowancesAdded: false };
-      }
-      return database[date];
-    }
+        calculationCash: document.getElementById("calculationCash"),
+        calculationExpenses: document.getElementById("calculationExpenses"),
+        calculationRemainingRow: document.getElementById("calculationRemainingRow"),
+        calculationRemainingLabel: document.getElementById("calculationRemainingLabel"),
+        calculationRemaining: document.getElementById("calculationRemaining"),
+        reconcileTransferNote: document.getElementById("reconcileTransferNote"),
 
-    function formatMoney(amount) {
-      return "₦" + Number(amount || 0).toLocaleString("en-NG", {
-        minimumFractionDigits: 0,
-        maximumFractionDigits: 2
-      });
-    }
+        weekRangeLabel: document.getElementById("weekRangeLabel"),
+        weekCash: document.getElementById("weekCash"),
+        weekTransfer: document.getElementById("weekTransfer"),
+        weekRevenue: document.getElementById("weekRevenue"),
+        weekExpenses: document.getElementById("weekExpenses"),
+        weekRemaining: document.getElementById("weekRemaining"),
 
-    function formatDate(dateString) {
-      if (!dateString) return "";
-      return new Date(dateString + "T12:00:00").toLocaleDateString("en-NG", {
-        weekday: "long", day: "numeric", month: "long", year: "numeric"
-      });
-    }
+        historyList: document.getElementById("historyList"),
+        toggleHistoryButton: document.getElementById("toggleHistoryButton"),
 
-    function formatShortDate(dateString) {
-      if (!dateString) return "";
-      return new Date(dateString + "T12:00:00").toLocaleDateString("en-NG", {
-        weekday: "short", day: "numeric", month: "short"
-      });
-    }
+        printButton: document.getElementById("printButton"),
+        downloadPdfButton: document.getElementById("downloadPdfButton"),
+        exportButton: document.getElementById("exportButton"),
+        importButton: document.getElementById("importButton"),
+        importFile: document.getElementById("importFile"),
+        clearButton: document.getElementById("clearButton"),
+        toast: document.getElementById("toast"),
 
-    function showToast(message) {
-      elements.toast.textContent = message;
-      elements.toast.classList.add("show");
-      clearTimeout(showToast.timer);
-      showToast.timer = setTimeout(function () {
-        elements.toast.classList.remove("show");
-      }, 2400);
-    }
+        printReceipt: document.getElementById("printReceipt"),
+        printDate: document.getElementById("printDate"),
+        printRef: document.getElementById("printRef"),
+        printCash: document.getElementById("printCash"),
+        printTransfer: document.getElementById("printTransfer"),
+        printRevenue: document.getElementById("printRevenue"),
+        printExpenses: document.getElementById("printExpenses"),
+        printRemainingRow: document.getElementById("printRemainingRow"),
+        printRemainingLabel: document.getElementById("printRemainingLabel"),
+        printRemaining: document.getElementById("printRemaining"),
+        printTransferFinal: document.getElementById("printTransferFinal"),
+        printServicesSection: document.getElementById("printServicesSection"),
+        printServicesBody: document.getElementById("printServicesBody"),
+        printExpensesSection: document.getElementById("printExpensesSection"),
+        printExpensesBody: document.getElementById("printExpensesBody"),
+        printGenerated: document.getElementById("printGenerated"),
 
-    function escapeHTML(value) {
-      return String(value)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#039;");
-    }
-
-    function getTotals(record) {
-      const cash = (record.transactions || []).reduce(function (s, i) { return s + Number(i.cash || 0); }, 0);
-      const transfer = (record.transactions || []).reduce(function (s, i) { return s + Number(i.transfer || 0); }, 0);
-      const expenses = (record.expenses || []).reduce(function (s, i) { return s + Number(i.amount || 0); }, 0);
-      return {
-        cash: cash,
-        transfer: transfer,
-        expenses: expenses,
-        revenue: cash + transfer,
-        remaining: cash - expenses
+        confirmModal: document.getElementById("confirmModal"),
+        modalTitle: document.getElementById("modalTitle"),
+        modalMessage: document.getElementById("modalMessage"),
+        modalIconWrap: document.getElementById("modalIconWrap"),
+        modalIconSvg: document.getElementById("modalIconSvg"),
+        modalCancel: document.getElementById("modalCancel"),
+        modalConfirm: document.getElementById("modalConfirm")
       };
-    }
 
-    function generateReference(dateString) {
-      const cleaned = dateString.replace(/-/g, "");
-      const checksum = cleaned.split("").reduce(function (a, c) { return a + Number(c); }, 0);
-      return "DFR-" + cleaned + "-" + String(checksum).padStart(3, "0");
-    }
+      const state = {
+        database: loadDatabase(),
+        selectedMethod: "cash",
+        activeFilter: "all",
+        editingTransactionIndex: null,
+        editingExpenseIndex: null,
+        lastAddedTransactionId: null,
+        lastAddedExpenseId: null,
+        showAllHistory: false,
+        confirmCallback: null,
+        lastFocusedElement: null
+      };
 
-    function showConfirm(options) {
-      elements.modalTitle.textContent = options.title;
-      elements.modalMessage.textContent = options.message;
-      elements.modalConfirm.textContent = options.confirmText || "Confirm";
-      elements.modalCancel.textContent = options.cancelText || "Cancel";
-
-      if (options.danger) {
-        elements.modalConfirm.className = "btn-press flex-1 h-10 bg-rose-600 hover:bg-rose-700 text-white text-sm font-medium rounded-lg transition-colors";
-        elements.modalIcon.className = "bi bi-exclamation-triangle text-lg";
-        elements.modalIconWrap.className = "w-10 h-10 rounded-full bg-rose-50 text-rose-600 flex items-center justify-center mb-3.5";
-      } else {
-        elements.modalConfirm.className = "btn-press flex-1 h-10 bg-slate-900 hover:bg-slate-800 text-white text-sm font-medium rounded-lg transition-colors";
-        elements.modalIcon.className = "bi bi-question-circle text-lg";
-        elements.modalIconWrap.className = "w-10 h-10 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center mb-3.5";
+      /* =========================================================
+         DATE & STORAGE HELPERS
+         ========================================================= */
+      function getLocalDate() {
+        const now = new Date();
+        return formatDateKey(now);
       }
 
-      confirmCallback = options.onConfirm;
-      elements.confirmModal.classList.add("open");
-    }
-
-    function closeModal() {
-      elements.confirmModal.classList.remove("open");
-      confirmCallback = null;
-    }
-
-    elements.modalCancel.addEventListener("click", closeModal);
-
-    // FIXED: save callback, close modal first, then run callback after a short delay
-    elements.modalConfirm.addEventListener("click", function () {
-      const cb = confirmCallback;
-      closeModal();
-      if (typeof cb === "function") {
-        setTimeout(function () {
-          cb();
-        }, 80);
-      }
-    });
-
-    elements.confirmModal.addEventListener("click", function (e) {
-      if (e.target === elements.confirmModal) closeModal();
-    });
-    document.addEventListener("keydown", function (e) {
-      if (e.key === "Escape" && elements.confirmModal.classList.contains("open")) closeModal();
-    });
-
-    function updateDateDisplay() {
-      elements.displayDate.textContent = formatDate(elements.date.value);
-    }
-
-    function renderTransactions(record) {
-      const list = record.transactions || [];
-      elements.transactionCount.textContent = list.length + (list.length === 1 ? " record" : " records");
-
-      if (!list.length) {
-        elements.transactionTable.innerHTML = '<tr><td colspan="4" class="px-4 py-8 text-center text-sm text-slate-400">No service records yet</td></tr>';
-        return;
-      }
-
-      let html = "";
-      for (let index = 0; index < list.length; index++) {
-        const item = list[index];
-        const serviceName = escapeHTML(item.service);
-        const cashDisplay = item.cash > 0 ? formatMoney(item.cash) : '<span class="text-slate-300">—</span>';
-        const transferDisplay = item.transfer > 0 ? formatMoney(item.transfer) : '<span class="text-slate-300">—</span>';
-
-        html += '<tr class="border-b border-slate-50 last:border-0 hover:bg-slate-50/60">';
-        html += '<td class="px-3 sm:px-4 py-3 text-sm text-slate-800 font-medium"><span class="block truncate" title="' + serviceName + '">' + serviceName + '</span></td>';
-        html += '<td class="px-2 sm:px-4 py-3 text-sm amount text-slate-700">' + cashDisplay + '</td>';
-        html += '<td class="px-2 sm:px-4 py-3 text-sm amount text-slate-700">' + transferDisplay + '</td>';
-        html += '<td class="px-2 py-3 text-right"><button class="w-7 h-7 rounded text-slate-400 hover:text-rose-600 hover:bg-rose-50 inline-flex items-center justify-center" data-delete-transaction="' + index + '" type="button" aria-label="Delete"><i class="bi bi-trash3 text-xs"></i></button></td>';
-        html += '</tr>';
-      }
-      elements.transactionTable.innerHTML = html;
-    }
-
-    function renderExpenses(record) {
-      const list = record.expenses || [];
-      elements.expenseCount.textContent = list.length + (list.length === 1 ? " expense" : " expenses");
-
-      if (!list.length) {
-        elements.expenseTable.innerHTML = '<tr><td colspan="4" class="px-4 py-8 text-center text-sm text-slate-400">No expenses yet</td></tr>';
-        return;
-      }
-
-      let html = "";
-      for (let index = 0; index < list.length; index++) {
-        const item = list[index];
-        const expenseName = escapeHTML(item.expense);
-        const personName = escapeHTML(item.person);
-        const amountDisplay = formatMoney(item.amount);
-        const badge = item.type === "allowance" ? '<span class="ml-1 text-[10px] font-medium text-amber-700 bg-amber-50 border border-amber-200 rounded px-1 py-0.5">Allowance</span>' : "";
-
-        html += '<tr class="border-b border-slate-50 last:border-0 hover:bg-slate-50/60">';
-        html += '<td class="px-3 sm:px-4 py-3 text-sm text-slate-800 font-medium"><span class="block truncate" title="' + expenseName + '">' + expenseName + badge + '</span></td>';
-        html += '<td class="px-2 sm:px-4 py-3 text-sm text-slate-600 truncate">' + personName + '</td>';
-        html += '<td class="px-2 sm:px-4 py-3 text-sm amount font-medium text-slate-800">' + amountDisplay + '</td>';
-        html += '<td class="px-2 py-3 text-right"><button class="w-7 h-7 rounded text-slate-400 hover:text-rose-600 hover:bg-rose-50 inline-flex items-center justify-center" data-delete-expense="' + index + '" type="button" aria-label="Delete"><i class="bi bi-trash3 text-xs"></i></button></td>';
-        html += '</tr>';
-      }
-      elements.expenseTable.innerHTML = html;
-    }
-
-    function renderSummary(record) {
-      const t = getTotals(record);
-      elements.totalIncome.textContent = formatMoney(t.revenue);
-      elements.totalExpenses.textContent = "-" + formatMoney(t.expenses);
-      elements.summaryCash.textContent = formatMoney(t.cash);
-      elements.summaryTransfer.textContent = formatMoney(t.transfer);
-      elements.summaryRevenue.textContent = formatMoney(t.revenue);
-      elements.summaryExpenses.textContent = "-" + formatMoney(t.expenses);
-      elements.summaryRemaining.textContent = formatMoney(t.remaining);
-      elements.summaryTransferFinal.textContent = formatMoney(t.transfer);
-      elements.calculationCash.textContent = formatMoney(t.cash);
-      elements.calculationExpenses.textContent = "-" + formatMoney(t.expenses);
-      elements.calculationRemaining.textContent = formatMoney(t.remaining);
-
-      const neg = t.remaining < 0;
-      elements.summaryRemaining.classList.toggle("text-rose-600", neg);
-      elements.summaryRemaining.classList.toggle("text-emerald-700", !neg);
-      elements.calculationRemaining.classList.toggle("text-rose-600", neg);
-      elements.calculationRemaining.classList.toggle("text-emerald-700", !neg);
-
-      updatePrintReceipt(t);
-    }
-
-    function updatePrintReceipt(t) {
-      const dateStr = elements.date.value;
-      elements.printDate.textContent = formatDate(dateStr);
-      elements.printRef.textContent = generateReference(dateStr);
-      elements.printCash.textContent = formatMoney(t.cash);
-      elements.printTransfer.textContent = formatMoney(t.transfer);
-      elements.printRevenue.textContent = formatMoney(t.revenue);
-      elements.printExpenses.textContent = "-" + formatMoney(t.expenses);
-      elements.printRemaining.textContent = formatMoney(t.remaining);
-      elements.printTransferFinal.textContent = formatMoney(t.transfer);
-      elements.printGenerated.textContent = new Date().toLocaleString("en-NG", {
-        day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit"
-      });
-    }
-
-    function getAllowances(dateString) {
-      const day = new Date(dateString + "T12:00:00").getDay();
-      const list = [
-        { expense: "Transport", person: "Elijah", amount: 500 },
-        { expense: "Transport", person: "Nicholas", amount: 500 },
-        { expense: "Transport", person: "Gabriel", amount: 1000 }
-      ];
-      if ([1, 3, 5].includes(day)) {
-        list.push(
-          { expense: "Food", person: "Elijah", amount: 500 },
-          { expense: "Food", person: "Nicholas", amount: 500 },
-          { expense: "Food", person: "Gabriel", amount: 500 }
+      function formatDateKey(dateObj) {
+        return (
+          dateObj.getFullYear() + "-" +
+          String(dateObj.getMonth() + 1).padStart(2, "0") + "-" +
+          String(dateObj.getDate()).padStart(2, "0")
         );
       }
-      return list;
-    }
 
-    function renderAllowances(record) {
-      const list = getAllowances(elements.date.value);
-      let html = "";
-      for (let i = 0; i < list.length; i++) {
-        const item = list[i];
-        html += '<span class="inline-flex items-center gap-1 bg-white border border-amber-200 rounded px-2 py-1 text-[11px] text-amber-900">';
-        html += escapeHTML(item.expense) + " · " + escapeHTML(item.person) + " <strong>" + formatMoney(item.amount) + "</strong></span>";
+      function shiftDate(dateString, days) {
+        const d = new Date(dateString + "T12:00:00");
+        d.setDate(d.getDate() + days);
+        return formatDateKey(d);
       }
-      elements.allowancePreview.innerHTML = html;
-      elements.addAllowancesButton.disabled = record.allowancesAdded;
-      elements.addAllowancesButton.innerHTML = record.allowancesAdded
-        ? '<i class="bi bi-check-circle"></i> Already added'
-        : '<i class="bi bi-plus-circle"></i> Add allowances';
-      elements.addAllowancesButton.classList.toggle("opacity-50", record.allowancesAdded);
-      elements.addAllowancesButton.classList.toggle("cursor-not-allowed", record.allowancesAdded);
-    }
 
-    function renderWeeklySummary() {
-      const selected = elements.date.value;
-      if (!selected) return;
-
-      const d = new Date(selected + "T12:00:00");
-      const day = d.getDay();
-      const diffToMonday = day === 0 ? -6 : 1 - day;
-      const monday = new Date(d);
-      monday.setDate(d.getDate() + diffToMonday);
-
-      const sunday = new Date(monday);
-      sunday.setDate(monday.getDate() + 6);
-
-      const toKey = function (dateObj) {
-        return dateObj.getFullYear() + "-" + String(dateObj.getMonth() + 1).padStart(2, "0") + "-" + String(dateObj.getDate()).padStart(2, "0");
-      };
-
-      let cash = 0, transfer = 0, expenses = 0;
-      for (let i = 0; i < 7; i++) {
-        const cur = new Date(monday);
-        cur.setDate(monday.getDate() + i);
-        const key = toKey(cur);
-        if (database[key]) {
-          const t = getTotals(database[key]);
-          cash += t.cash;
-          transfer += t.transfer;
-          expenses += t.expenses;
+      function loadDatabase() {
+        try {
+          const saved = localStorage.getItem(STORAGE_KEY);
+          if (!saved) return {};
+          const parsed = JSON.parse(saved);
+          return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {};
+        } catch (err) {
+          return {};
         }
       }
 
-      const monLabel = monday.toLocaleDateString("en-NG", { day: "numeric", month: "short" });
-      const sunLabel = sunday.toLocaleDateString("en-NG", { day: "numeric", month: "short", year: "numeric" });
-      elements.weekRangeLabel.textContent = monLabel + " – " + sunLabel;
-
-      elements.weekCash.textContent = formatMoney(cash);
-      elements.weekTransfer.textContent = formatMoney(transfer);
-      elements.weekRevenue.textContent = formatMoney(cash + transfer);
-      elements.weekExpenses.textContent = "-" + formatMoney(expenses);
-      elements.weekRemaining.textContent = formatMoney(cash - expenses);
-    }
-
-    function renderHistory() {
-      const keys = Object.keys(database).filter(function (k) {
-        const rec = database[k];
-        return rec && ((rec.transactions && rec.transactions.length) || (rec.expenses && rec.expenses.length));
-      }).sort().reverse();
-
-      if (!keys.length) {
-        elements.historyList.innerHTML = '<div class="px-4 py-6 text-center text-sm text-slate-400">No previous records yet</div>';
-        return;
-      }
-
-      let html = "";
-      const limit = Math.min(keys.length, 14);
-      for (let i = 0; i < limit; i++) {
-        const key = keys[i];
-        const t = getTotals(database[key]);
-        const isSelected = key === elements.date.value;
-
-        html += '<button type="button" data-history-date="' + key + '" class="w-full text-left px-4 py-3 hover:bg-slate-50 transition-colors flex items-center justify-between gap-3 ' + (isSelected ? 'bg-slate-50' : '') + '">';
-        html += '<div class="min-w-0">';
-        html += '<p class="text-sm font-medium text-slate-800 truncate">' + formatShortDate(key) + '</p>';
-        html += '<p class="text-[11px] text-slate-500 mt-0.5">Cash ' + formatMoney(t.cash) + ' · Transfer ' + formatMoney(t.transfer) + '</p>';
-        html += '</div>';
-        html += '<div class="text-right shrink-0">';
-        html += '<p class="text-sm font-heading amount ' + (t.remaining < 0 ? 'text-rose-600' : 'text-emerald-700') + '">' + formatMoney(t.remaining) + '</p>';
-        html += '<p class="text-[10px] text-slate-400">remaining</p>';
-        html += '</div>';
-        html += '</button>';
-      }
-      elements.historyList.innerHTML = html;
-    }
-
-    function renderAll() {
-      const record = getCurrentRecord();
-      updateDateDisplay();
-      renderTransactions(record);
-      renderExpenses(record);
-      renderSummary(record);
-      renderAllowances(record);
-      renderWeeklySummary();
-      renderHistory();
-    }
-
-    // Save transaction
-    elements.transactionForm.addEventListener("submit", function (e) {
-      e.preventDefault();
-      const service = elements.service.value.trim();
-      const cashVal = elements.cash.value.trim();
-      const transferVal = elements.transfer.value.trim();
-      const cash = cashVal === "" ? 0 : Number(cashVal);
-      const transfer = transferVal === "" ? 0 : Number(transferVal);
-
-      if (!service) return showToast("Please enter a service.");
-      if ((cashVal !== "" && (!Number.isFinite(cash) || cash <= 0)) ||
-          (transferVal !== "" && (!Number.isFinite(transfer) || transfer <= 0))) {
-        return showToast("Enter a valid amount greater than zero.");
-      }
-      if ((cash > 0 && transfer > 0) || (cash === 0 && transfer === 0)) {
-        return showToast("Enter amount under Cash or Transfer, not both.");
-      }
-
-      getCurrentRecord().transactions.push({
-        id: Date.now(), service: service, cash: cash, transfer: transfer, createdAt: new Date().toISOString()
-      });
-      saveDatabase();
-      elements.transactionForm.reset();
-      elements.service.focus();
-      renderAll();
-      showToast("Service record saved.");
-    });
-
-    // Save expense
-    elements.expenseForm.addEventListener("submit", function (e) {
-      e.preventDefault();
-      const expense = elements.expense.value.trim();
-      const person = elements.person.value.trim();
-      const amount = Number(elements.expenseAmount.value);
-
-      if (!expense || !person || !Number.isFinite(amount) || amount <= 0) {
-        return showToast("Please complete all expense fields.");
-      }
-
-      getCurrentRecord().expenses.push({
-        id: Date.now(), expense: expense, person: person, amount: amount, createdAt: new Date().toISOString()
-      });
-      saveDatabase();
-      elements.expenseForm.reset();
-      elements.expense.focus();
-      renderAll();
-      showToast("Expense saved.");
-    });
-
-    // Add allowances
-    elements.addAllowancesButton.addEventListener("click", function () {
-      const record = getCurrentRecord();
-      if (record.allowancesAdded) return showToast("Allowances already added.");
-      const list = getAllowances(elements.date.value);
-      showConfirm({
-        title: "Add daily allowances?",
-        message: "This will add " + list.length + " allowance records to expenses.",
-        confirmText: "Add",
-        cancelText: "Cancel",
-        onConfirm: function () {
-          for (let i = 0; i < list.length; i++) {
-            const item = list[i];
-            record.expenses.push({
-              id: Date.now() + Math.random(),
-              expense: item.expense, person: item.person, amount: item.amount,
-              type: "allowance", createdAt: new Date().toISOString()
-            });
-          }
-          record.allowancesAdded = true;
-          saveDatabase();
-          renderAll();
-          showToast("Allowances added.");
-        }
-      });
-    });
-
-    // Delete transaction — two-step confirmation
-    elements.transactionTable.addEventListener("click", function (e) {
-      const btn = e.target.closest("[data-delete-transaction]");
-      if (!btn) return;
-      const index = Number(btn.dataset.deleteTransaction);
-
-      showConfirm({
-        title: "Delete this service record?",
-        message: "Do you want to delete this service record?",
-        confirmText: "Delete",
-        cancelText: "Cancel",
-        danger: true,
-        onConfirm: function () {
-          showConfirm({
-            title: "Are you sure?",
-            message: "This action cannot be undone. Are you sure you want to permanently delete this record?",
-            confirmText: "Yes, delete",
-            cancelText: "No",
-            danger: true,
-            onConfirm: function () {
-              getCurrentRecord().transactions.splice(index, 1);
-              saveDatabase();
-              renderAll();
-              showToast("Record deleted.");
-            }
-          });
-        }
-      });
-    });
-
-    // Delete expense — two-step confirmation
-    elements.expenseTable.addEventListener("click", function (e) {
-      const btn = e.target.closest("[data-delete-expense]");
-      if (!btn) return;
-      const index = Number(btn.dataset.deleteExpense);
-
-      showConfirm({
-        title: "Delete this expense?",
-        message: "Do you want to delete this expense?",
-        confirmText: "Delete",
-        cancelText: "Cancel",
-        danger: true,
-        onConfirm: function () {
-          showConfirm({
-            title: "Are you sure?",
-            message: "This action cannot be undone. Are you sure you want to permanently delete this expense?",
-            confirmText: "Yes, delete",
-            cancelText: "No",
-            danger: true,
-            onConfirm: function () {
-              const record = getCurrentRecord();
-              const deleted = record.expenses[index];
-              record.expenses.splice(index, 1);
-              if (deleted && deleted.type === "allowance") {
-                if (!record.expenses.some(function (i) { return i.type === "allowance"; })) {
-                  record.allowancesAdded = false;
-                }
-              }
-              saveDatabase();
-              renderAll();
-              showToast("Expense deleted.");
-            }
-          });
-        }
-      });
-    });
-
-    // History click → switch date
-    elements.historyList.addEventListener("click", function (e) {
-      const btn = e.target.closest("[data-history-date]");
-      if (!btn) return;
-      elements.date.value = btn.dataset.historyDate;
-      renderAll();
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    });
-
-    elements.date.addEventListener("change", function () {
-      if (elements.date.value) renderAll();
-    });
-
-    // Print
-    elements.printButton.addEventListener("click", function () {
-      updatePrintReceipt(getTotals(getCurrentRecord()));
-      const receipt = document.getElementById("printReceipt");
-      receipt.classList.remove("hidden");
-      window.print();
-      setTimeout(function () { receipt.classList.add("hidden"); }, 500);
-    });
-
-    // PDF
-    elements.downloadPdfButton.addEventListener("click", function () {
-      updatePrintReceipt(getTotals(getCurrentRecord()));
-      const element = document.getElementById("printReceipt");
-      const dateStr = elements.date.value || getLocalDate();
-      const filename = "Daily-Record-" + dateStr + ".pdf";
-
-      element.classList.remove("hidden");
-      element.style.position = "fixed";
-      element.style.left = "-9999px";
-      element.style.top = "0";
-      element.style.width = "420px";
-      element.style.background = "#ffffff";
-      element.style.padding = "28px 24px";
-
-      html2pdf().set({
-        margin: [14, 14, 14, 14],
-        filename: filename,
-        image: { type: "jpeg", quality: 0.98 },
-        html2canvas: { scale: 2, useCORS: true, logging: false, backgroundColor: "#ffffff" },
-        jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
-        pagebreak: { mode: ["avoid-all"] }
-      }).from(element).save().then(function () {
-        element.classList.add("hidden");
-        element.style.position = element.style.left = element.style.top = element.style.width = element.style.background = element.style.padding = "";
-        showToast("PDF downloaded.");
-      }).catch(function () {
-        element.classList.add("hidden");
-        element.style.position = element.style.left = element.style.top = element.style.width = element.style.background = element.style.padding = "";
-        showToast("Could not generate PDF.");
-      });
-    });
-
-    elements.exportButton.addEventListener("click", function () {
-      const backup = { application: "Daily Record Book", version: 1, exportedAt: new Date().toISOString(), records: database };
-      const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "daily-record-book-backup-" + getLocalDate() + ".json";
-      a.click();
-      URL.revokeObjectURL(url);
-      showToast("Backup downloaded.");
-    });
-
-    elements.importButton.addEventListener("click", function () { elements.importFile.click(); });
-
-    elements.importFile.addEventListener("change", async function (e) {
-      const file = e.target.files[0];
-      if (!file) return;
-      try {
-        const backup = JSON.parse(await file.text());
-        const records = backup.records || backup;
-        if (!records || typeof records !== "object" || Array.isArray(records)) throw new Error("Invalid");
-        showConfirm({
-          title: "Restore backup?",
-          message: "Matching dates will be overwritten. This cannot be undone.",
-          confirmText: "Restore", cancelText: "Cancel", danger: true,
-          onConfirm: function () {
-            database = Object.assign({}, database, records);
-            saveDatabase();
-            renderAll();
-            showToast("Backup restored.");
+      function pruneEmptyDays() {
+        Object.keys(state.database).forEach(function (key) {
+          const rec = state.database[key];
+          if (!rec || ((!rec.transactions || !rec.transactions.length) && (!rec.expenses || !rec.expenses.length))) {
+            delete state.database[key];
           }
         });
-      } catch (err) {
-        showToast("Could not restore backup.");
       }
-      elements.importFile.value = "";
-    });
 
-    elements.clearButton.addEventListener("click", function () {
-      const date = elements.date.value;
-      const rec = database[date];
-      if (!rec || ((!rec.transactions || !rec.transactions.length) && (!rec.expenses || !rec.expenses.length))) {
-        return showToast("No records to clear.");
+      function saveDatabase() {
+        pruneEmptyDays();
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state.database));
+        } catch (err) {
+          showToast("Unable to save records to local storage.");
+        }
       }
-      showConfirm({
-        title: "Clear this day's records?",
-        message: "All records and expenses for this date will be permanently deleted.",
-        confirmText: "Clear All", cancelText: "Cancel", danger: true,
-        onConfirm: function () {
-          delete database[date];
-          saveDatabase();
-          renderAll();
-          showToast("Day cleared.");
+
+      function readRecord(dateKey) {
+        return state.database[dateKey] || { transactions: [], expenses: [], allowancesAdded: false };
+      }
+
+      function getOrCreateRecord(dateKey) {
+        if (!state.database[dateKey]) {
+          state.database[dateKey] = { transactions: [], expenses: [], allowancesAdded: false };
+        }
+        return state.database[dateKey];
+      }
+
+      /* =========================================================
+         FORMATTING & CALCULATION HELPERS
+         ========================================================= */
+      function formatMoney(amount) {
+        const num = Number(amount || 0);
+        const absFormatted = Math.abs(num).toLocaleString("en-NG", {
+          minimumFractionDigits: 0,
+          maximumFractionDigits: 2
+        });
+        return (num < 0 ? "-₦" : "₦") + absFormatted;
+      }
+
+      function formatDate(dateString) {
+        if (!dateString) return "";
+        return new Date(dateString + "T12:00:00").toLocaleDateString("en-NG", {
+          weekday: "long", day: "numeric", month: "long", year: "numeric"
+        });
+      }
+
+      function formatShortDate(dateString) {
+        if (!dateString) return "";
+        return new Date(dateString + "T12:00:00").toLocaleDateString("en-NG", {
+          weekday: "short", day: "numeric", month: "short"
+        });
+      }
+
+      function escapeHTML(value) {
+        return String(value)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#039;");
+      }
+
+      function getTotals(record) {
+        const cash = (record.transactions || []).reduce(function (s, i) { return s + Number(i.cash || 0); }, 0);
+        const transfer = (record.transactions || []).reduce(function (s, i) { return s + Number(i.transfer || 0); }, 0);
+        const expenses = (record.expenses || []).reduce(function (s, i) { return s + Number(i.amount || 0); }, 0);
+        return {
+          cash: cash,
+          transfer: transfer,
+          expenses: expenses,
+          revenue: cash + transfer,
+          remaining: cash - expenses
+        };
+      }
+
+      function generateReference(dateString) {
+        const cleaned = dateString.replace(/-/g, "");
+        const checksum = cleaned.split("").reduce(function (a, c) { return a + Number(c); }, 0);
+        return "DFR-" + cleaned + "-" + String(checksum).padStart(3, "0");
+      }
+
+      function getAllowances(dateString) {
+        const day = new Date(dateString + "T12:00:00").getDay();
+        const list = [
+          { expense: "Transport", person: "Elijah", amount: 500 },
+          { expense: "Transport", person: "Nicholas", amount: 500 },
+          { expense: "Transport", person: "Gabriel", amount: 1000 }
+        ];
+        if ([1, 3, 5].includes(day)) {
+          list.push(
+            { expense: "Food", person: "Elijah", amount: 500 },
+            { expense: "Food", person: "Nicholas", amount: 500 },
+            { expense: "Food", person: "Gabriel", amount: 500 }
+          );
+        }
+        return list;
+      }
+
+      function showToast(message) {
+        elements.toast.textContent = message;
+        elements.toast.classList.add("show");
+        clearTimeout(showToast.timer);
+        showToast.timer = setTimeout(function () {
+          elements.toast.classList.remove("show");
+        }, 2500);
+      }
+
+      /* =========================================================
+         ACCESSIBLE MODAL & FOCUS TRAP
+         ========================================================= */
+      function showConfirm(options) {
+        state.lastFocusedElement = document.activeElement;
+        elements.modalTitle.textContent = options.title;
+        elements.modalMessage.textContent = options.message;
+        elements.modalConfirm.textContent = options.confirmText || "Confirm";
+        elements.modalCancel.textContent = options.cancelText || "Cancel";
+
+        if (options.danger) {
+          elements.modalConfirm.className = "btn-action flex-1 min-h-[44px] bg-crimson-700 hover:bg-[#9F1239] text-white text-sm font-medium rounded-lg";
+          elements.modalIconWrap.className = "w-10 h-10 rounded-full bg-crimson-50 text-crimson-700 flex items-center justify-center mb-3.5";
+          elements.modalIconSvg.innerHTML = '<path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><path d="M12 9v4M12 17h.01"/>';
+        } else {
+          elements.modalConfirm.className = "btn-action flex-1 min-h-[44px] bg-ink hover:bg-[#13253E] text-white text-sm font-medium rounded-lg";
+          elements.modalIconWrap.className = "w-10 h-10 rounded-full bg-slate-100 text-ink flex items-center justify-center mb-3.5";
+          elements.modalIconSvg.innerHTML = '<circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3M12 17h.01"/>';
+        }
+
+        state.confirmCallback = options.onConfirm;
+        elements.confirmModal.classList.add("open");
+        setTimeout(function () {
+          elements.modalCancel.focus();
+        }, 20);
+      }
+
+      function closeModal(restoreFocus) {
+        elements.confirmModal.classList.remove("open");
+        state.confirmCallback = null;
+        if (restoreFocus && state.lastFocusedElement && typeof state.lastFocusedElement.focus === "function") {
+          state.lastFocusedElement.focus();
+        }
+      }
+
+      elements.modalCancel.addEventListener("click", function () {
+        closeModal(true);
+      });
+
+      elements.modalConfirm.addEventListener("click", function () {
+        const cb = state.confirmCallback;
+        closeModal(false);
+        if (typeof cb === "function") {
+          setTimeout(function () {
+            cb();
+          }, 60);
         }
       });
-    });
 
-    elements.date.value = getLocalDate();
-    renderAll();
+      elements.confirmModal.addEventListener("click", function (e) {
+        if (e.target === elements.confirmModal) closeModal(true);
+      });
+
+      document.addEventListener("keydown", function (e) {
+        if (!elements.confirmModal.classList.contains("open")) return;
+        if (e.key === "Escape") {
+          e.preventDefault();
+          closeModal(true);
+          return;
+        }
+        if (e.key === "Tab") {
+          const focusables = [elements.modalCancel, elements.modalConfirm];
+          const first = focusables[0];
+          const last = focusables[focusables.length - 1];
+          if (e.shiftKey && document.activeElement === first) {
+            e.preventDefault();
+            last.focus();
+          } else if (!e.shiftKey && document.activeElement === last) {
+            e.preventDefault();
+            first.focus();
+          }
+        }
+      });
+
+      /* =========================================================
+         FORM CONTROLS & EDIT MODES
+         ========================================================= */
+      function setPaymentMethod(method) {
+        state.selectedMethod = method === "transfer" ? "transfer" : "cash";
+        elements.methodCashBtn.setAttribute("aria-checked", state.selectedMethod === "cash" ? "true" : "false");
+        elements.methodTransferBtn.setAttribute("aria-checked", state.selectedMethod === "transfer" ? "true" : "false");
+      }
+
+      [elements.methodCashBtn, elements.methodTransferBtn].forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          setPaymentMethod(btn.dataset.method);
+        });
+        btn.addEventListener("keydown", function (e) {
+          if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+            e.preventDefault();
+            const next = state.selectedMethod === "cash" ? "transfer" : "cash";
+            setPaymentMethod(next);
+            (next === "cash" ? elements.methodCashBtn : elements.methodTransferBtn).focus();
+          }
+        });
+      });
+
+      function clearTransactionFormState() {
+        state.editingTransactionIndex = null;
+        elements.transactionForm.reset();
+        setPaymentMethod("cash");
+        elements.transactionError.textContent = "";
+        elements.serviceInput.removeAttribute("aria-invalid");
+        elements.serviceAmountInput.removeAttribute("aria-invalid");
+        elements.cancelEditTransactionBtn.classList.add("hidden");
+        elements.saveTransactionBtn.querySelector("span").textContent = "Add service";
+      }
+
+      function clearExpenseFormState() {
+        state.editingExpenseIndex = null;
+        elements.expenseForm.reset();
+        elements.expenseError.textContent = "";
+        elements.expenseInput.removeAttribute("aria-invalid");
+        elements.personInput.removeAttribute("aria-invalid");
+        elements.expenseAmount.removeAttribute("aria-invalid");
+        elements.cancelEditExpenseBtn.classList.add("hidden");
+        elements.saveExpenseBtn.querySelector("span").textContent = "Add expense";
+      }
+
+      elements.cancelEditTransactionBtn.addEventListener("click", function () {
+        clearTransactionFormState();
+        elements.serviceInput.focus();
+      });
+
+      elements.cancelEditExpenseBtn.addEventListener("click", function () {
+        clearExpenseFormState();
+        elements.expenseInput.focus();
+      });
+
+      /* =========================================================
+         RENDERERS
+         ========================================================= */
+      function updateDateHeader(record) {
+        const selected = elements.date.value;
+        const today = getLocalDate();
+        elements.displayDate.textContent = formatDate(selected);
+        elements.todayButton.classList.toggle("hidden", selected === today);
+
+        const txCount = (record.transactions || []).length;
+        const expCount = (record.expenses || []).length;
+        if (!txCount && !expCount) {
+          elements.dayActivityStatus.textContent = "No entries recorded for this date yet.";
+        } else {
+          elements.dayActivityStatus.textContent =
+            txCount + (txCount === 1 ? " service" : " services") + " and " +
+            expCount + (expCount === 1 ? " expense" : " expenses") + " recorded";
+        }
+      }
+
+      function renderSummary(record) {
+        const t = getTotals(record);
+        elements.summaryCash.textContent = formatMoney(t.cash);
+        elements.summaryTransfer.textContent = formatMoney(t.transfer);
+        elements.summaryRevenue.textContent = formatMoney(t.revenue);
+        elements.summaryExpenses.textContent = "-" + formatMoney(t.expenses).replace(/^-/, "");
+        elements.summaryRemaining.textContent = formatMoney(t.remaining);
+
+        const cashPct = t.revenue > 0 ? Math.round((t.cash / t.revenue) * 100) : 0;
+        const transferPct = t.revenue > 0 ? 100 - cashPct : 0;
+        elements.cashShareLabel.textContent = cashPct + "% of revenue";
+        elements.transferShareLabel.textContent = transferPct + "% of revenue";
+
+        elements.totalIncome.textContent = formatMoney(t.revenue);
+        elements.totalExpenses.textContent = "-" + formatMoney(t.expenses).replace(/^-/, "");
+
+        elements.calculationCash.textContent = formatMoney(t.cash);
+        elements.calculationExpenses.textContent = "-" + formatMoney(t.expenses).replace(/^-/, "");
+        elements.calculationRemaining.textContent = formatMoney(t.remaining);
+        elements.reconcileTransferNote.textContent = formatMoney(t.transfer);
+
+        const isNeg = t.remaining < 0;
+
+        elements.heroRemainingCard.classList.toggle("border-crimson-200", isNeg);
+        elements.heroRemainingCard.classList.toggle("bg-crimson-50/40", isNeg);
+        elements.heroRemainingCard.classList.toggle("border-emerald-200", !isNeg);
+        elements.heroRemainingCard.classList.toggle("bg-emerald-50/40", !isNeg);
+
+        elements.summaryRemaining.classList.toggle("text-crimson-700", isNeg);
+        elements.summaryRemaining.classList.toggle("text-emerald-700", !isNeg);
+
+        elements.remainingStatusBadge.textContent = isNeg ? "Shortfall" : "In drawer";
+        elements.remainingStatusBadge.className = isNeg
+          ? "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-crimson-50 text-crimson-700 border border-crimson-200"
+          : "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200";
+
+        elements.calculationRemainingRow.classList.toggle("bg-crimson-50", isNeg);
+        elements.calculationRemainingRow.classList.toggle("border-crimson-200", isNeg);
+        elements.calculationRemainingRow.classList.toggle("bg-emerald-50", !isNeg);
+        elements.calculationRemainingRow.classList.toggle("border-emerald-200", !isNeg);
+
+        elements.calculationRemainingLabel.classList.toggle("text-crimson-700", isNeg);
+        elements.calculationRemainingLabel.classList.toggle("text-emerald-800", !isNeg);
+
+        elements.calculationRemaining.classList.toggle("text-crimson-700", isNeg);
+        elements.calculationRemaining.classList.toggle("text-emerald-700", !isNeg);
+
+        updatePrintReceipt(record, t);
+      }
+
+      function renderTransactions(record) {
+        const list = record.transactions || [];
+        elements.transactionCount.textContent = list.length + (list.length === 1 ? " record" : " records");
+
+        const filtered = list
+          .map(function (item, idx) { return { item: item, index: idx }; })
+          .filter(function (entry) {
+            if (state.activeFilter === "cash") return Number(entry.item.cash || 0) > 0;
+            if (state.activeFilter === "transfer") return Number(entry.item.transfer || 0) > 0;
+            return true;
+          });
+
+        if (!filtered.length) {
+          const emptyMsg = list.length
+            ? "No " + state.activeFilter + " service records for this day."
+            : "No service records yet — add your first service above.";
+          elements.transactionTable.innerHTML =
+            '<tr class="sm:hidden"><td colspan="3" class="px-5 py-10 text-center text-sm text-ink-muted">' + emptyMsg + "</td></tr>" +
+            '<tr class="hidden sm:table-row"><td colspan="4" class="px-5 py-10 text-center text-sm text-ink-muted">' + emptyMsg + "</td></tr>";
+          return;
+        }
+
+        let html = "";
+        for (let i = 0; i < filtered.length; i++) {
+          const entry = filtered[i];
+          const item = entry.item;
+          const idx = entry.index;
+          const serviceName = escapeHTML(item.service);
+          const isCash = Number(item.cash || 0) > 0;
+          const cashDisplay = isCash ? formatMoney(item.cash) : '<span class="text-slate-400">—</span>';
+          const transferDisplay = !isCash ? formatMoney(item.transfer) : '<span class="text-slate-400">—</span>';
+          const mobileAmount = isCash ? formatMoney(item.cash) : formatMoney(item.transfer);
+          const mobileTag = isCash
+            ? '<span class="inline-block ml-1.5 text-[11px] font-medium px-1.5 py-0.5 rounded bg-slate-100 text-ink-soft">Cash</span>'
+            : '<span class="inline-block ml-1.5 text-[11px] font-medium px-1.5 py-0.5 rounded bg-slate-100 text-ink-soft">Transfer</span>';
+          const rowAnim = item.id === state.lastAddedTransactionId ? " row-enter" : "";
+          const editHighlight = state.editingTransactionIndex === idx ? " bg-slate-50" : "";
+
+          html += '<tr class="hover:bg-slate-50/70 transition-colors' + rowAnim + editHighlight + '">';
+          html += '<td class="px-5 py-3.5 text-sm font-medium text-ink">';
+          html += '<div class="break-words">' + serviceName + "</div>";
+          html += '<div class="sm:hidden mt-1">' + mobileTag + "</div>";
+          html += "</td>";
+          html += '<td class="sm:hidden px-3 py-3.5 text-sm font-semibold amount text-ink text-right whitespace-nowrap">' + mobileAmount + "</td>";
+          html += '<td class="hidden sm:table-cell px-4 py-3.5 text-sm amount text-ink text-right whitespace-nowrap">' + cashDisplay + "</td>";
+          html += '<td class="hidden sm:table-cell px-4 py-3.5 text-sm amount text-ink text-right whitespace-nowrap">' + transferDisplay + "</td>";
+          html += '<td class="px-3 py-2 text-right whitespace-nowrap">';
+          html += '<div class="inline-flex items-center justify-end gap-1">';
+          html += '<button type="button" data-edit-transaction="' + idx + '" aria-label="Edit ' + serviceName + '" title="Edit record" class="btn-action w-10 h-10 rounded-lg text-ink-muted hover:text-ink hover:bg-slate-100 inline-flex items-center justify-center">';
+          html += '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
+          html += "</button>";
+          html += '<button type="button" data-delete-transaction="' + idx + '" aria-label="Delete ' + serviceName + '" title="Delete record" class="btn-action w-10 h-10 rounded-lg text-ink-muted hover:text-crimson-700 hover:bg-crimson-50 inline-flex items-center justify-center">';
+          html += '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>';
+          html += "</button>";
+          html += "</div></td>";
+          html += "</tr>";
+        }
+        elements.transactionTable.innerHTML = html;
+        state.lastAddedTransactionId = null;
+      }
+
+      function renderExpenses(record) {
+        const list = record.expenses || [];
+        elements.expenseCount.textContent = list.length + (list.length === 1 ? " expense" : " expenses");
+
+        if (!list.length) {
+          elements.expenseTable.innerHTML =
+            '<tr><td colspan="4" class="px-5 py-10 text-center text-sm text-ink-muted">No expenses recorded yet.</td></tr>';
+          return;
+        }
+
+        let html = "";
+        for (let idx = 0; idx < list.length; idx++) {
+          const item = list[idx];
+          const expenseName = escapeHTML(item.expense);
+          const personName = escapeHTML(item.person);
+          const amountDisplay = formatMoney(item.amount);
+          const badge = item.type === "allowance"
+            ? '<span class="ml-1.5 inline-block text-[11px] font-medium text-[#92400E] bg-[#FFFBEB] border border-[#FDE68A] rounded px-1.5 py-0.5">Allowance</span>'
+            : "";
+          const rowAnim = item.id === state.lastAddedExpenseId ? " row-enter" : "";
+          const editHighlight = state.editingExpenseIndex === idx ? " bg-slate-50" : "";
+
+          html += '<tr class="hover:bg-slate-50/70 transition-colors' + rowAnim + editHighlight + '">';
+          html += '<td class="px-5 py-3.5 text-sm font-medium text-ink"><span class="break-words">' + expenseName + "</span>" + badge + "</td>";
+          html += '<td class="px-3 py-3.5 text-sm text-ink-soft">' + personName + "</td>";
+          html += '<td class="px-3 py-3.5 text-sm amount font-semibold text-ink text-right whitespace-nowrap">' + amountDisplay + "</td>";
+          html += '<td class="px-3 py-2 text-right whitespace-nowrap">';
+          html += '<div class="inline-flex items-center justify-end gap-1">';
+          html += '<button type="button" data-edit-expense="' + idx + '" aria-label="Edit ' + expenseName + '" title="Edit expense" class="btn-action w-10 h-10 rounded-lg text-ink-muted hover:text-ink hover:bg-slate-100 inline-flex items-center justify-center">';
+          html += '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
+          html += "</button>";
+          html += '<button type="button" data-delete-expense="' + idx + '" aria-label="Delete ' + expenseName + '" title="Delete expense" class="btn-action w-10 h-10 rounded-lg text-ink-muted hover:text-crimson-700 hover:bg-crimson-50 inline-flex items-center justify-center">';
+          html += '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>';
+          html += "</button>";
+          html += "</div></td>";
+          html += "</tr>";
+        }
+        elements.expenseTable.innerHTML = html;
+        state.lastAddedExpenseId = null;
+      }
+
+      function renderAllowances(record) {
+        const list = getAllowances(elements.date.value);
+        let html = "";
+        for (let i = 0; i < list.length; i++) {
+          const item = list[i];
+          html += '<span class="inline-flex items-center gap-1 bg-white border border-[#FDE68A] rounded-md px-2.5 py-1 text-xs text-[#92400E]">';
+          html += escapeHTML(item.expense) + " · " + escapeHTML(item.person) + ' <strong class="amount font-semibold">' + formatMoney(item.amount) + "</strong></span>";
+        }
+        elements.allowancePreview.innerHTML = html;
+
+        const added = Boolean(record.allowancesAdded);
+        elements.addAllowancesButton.disabled = added;
+        elements.addAllowancesButton.innerHTML = added
+          ? '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Added</span>'
+          : '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg><span>Add allowances</span>';
+        elements.addAllowancesButton.classList.toggle("opacity-60", added);
+        elements.addAllowancesButton.classList.toggle("cursor-not-allowed", added);
+      }
+
+      function renderWeeklySummary() {
+        const selected = elements.date.value;
+        if (!selected) return;
+
+        const d = new Date(selected + "T12:00:00");
+        const day = d.getDay();
+        const diffToMonday = day === 0 ? -6 : 1 - day;
+        const monday = new Date(d);
+        monday.setDate(d.getDate() + diffToMonday);
+        const sunday = new Date(monday);
+        sunday.setDate(monday.getDate() + 6);
+
+        let cash = 0, transfer = 0, expenses = 0;
+        for (let i = 0; i < 7; i++) {
+          const cur = new Date(monday);
+          cur.setDate(monday.getDate() + i);
+          const key = formatDateKey(cur);
+          if (state.database[key]) {
+            const t = getTotals(state.database[key]);
+            cash += t.cash;
+            transfer += t.transfer;
+            expenses += t.expenses;
+          }
+        }
+
+        const monLabel = monday.toLocaleDateString("en-NG", { day: "numeric", month: "short" });
+        const sunLabel = sunday.toLocaleDateString("en-NG", { day: "numeric", month: "short", year: "numeric" });
+        elements.weekRangeLabel.textContent = monLabel + " – " + sunLabel;
+
+        const net = cash - expenses;
+        elements.weekCash.textContent = formatMoney(cash);
+        elements.weekTransfer.textContent = formatMoney(transfer);
+        elements.weekRevenue.textContent = formatMoney(cash + transfer);
+        elements.weekExpenses.textContent = "-" + formatMoney(expenses).replace(/^-/, "");
+        elements.weekRemaining.textContent = formatMoney(net);
+        elements.weekRemaining.classList.toggle("text-crimson-700", net < 0);
+        elements.weekRemaining.classList.toggle("text-ink", net >= 0);
+      }
+
+      function renderHistory() {
+        const keys = Object.keys(state.database)
+          .filter(function (k) {
+            const rec = state.database[k];
+            return rec && ((rec.transactions && rec.transactions.length) || (rec.expenses && rec.expenses.length));
+          })
+          .sort()
+          .reverse();
+
+        if (!keys.length) {
+          elements.toggleHistoryButton.classList.add("hidden");
+          elements.historyList.innerHTML = '<div class="px-5 py-8 text-center text-sm text-ink-muted">No recorded days yet.</div>';
+          return;
+        }
+
+        if (keys.length > 10) {
+          elements.toggleHistoryButton.classList.remove("hidden");
+          elements.toggleHistoryButton.textContent = state.showAllHistory ? "Show recent" : "Show all (" + keys.length + ")";
+        } else {
+          elements.toggleHistoryButton.classList.add("hidden");
+        }
+
+        const limit = state.showAllHistory ? keys.length : Math.min(keys.length, 10);
+        let html = "";
+        for (let i = 0; i < limit; i++) {
+          const key = keys[i];
+          const t = getTotals(state.database[key]);
+          const isSelected = key === elements.date.value;
+
+          html += '<button type="button" data-history-date="' + key + '" class="btn-action w-full text-left px-5 py-3.5 hover:bg-slate-50 flex items-center justify-between gap-3 ' + (isSelected ? "bg-slate-50 border-l-2 border-l-ink" : "") + '">';
+          html += '<div class="min-w-0">';
+          html += '<p class="text-sm font-semibold text-ink truncate">' + formatShortDate(key) + "</p>";
+          html += '<p class="text-xs text-ink-muted mt-0.5">Cash ' + formatMoney(t.cash) + " · Transfer " + formatMoney(t.transfer) + "</p>";
+          html += "</div>";
+          html += '<div class="text-right shrink-0">';
+          html += '<p class="text-sm font-semibold amount ' + (t.remaining < 0 ? "text-crimson-700" : "text-emerald-700") + '">' + formatMoney(t.remaining) + "</p>";
+          html += '<p class="text-xs text-ink-muted">cash left</p>';
+          html += "</div></button>";
+        }
+        elements.historyList.innerHTML = html;
+      }
+
+      function updatePrintReceipt(record, t) {
+        const dateStr = elements.date.value;
+        elements.printDate.textContent = formatDate(dateStr);
+        elements.printRef.textContent = generateReference(dateStr);
+        elements.printCash.textContent = formatMoney(t.cash);
+        elements.printTransfer.textContent = formatMoney(t.transfer);
+        elements.printRevenue.textContent = formatMoney(t.revenue);
+        elements.printExpenses.textContent = "-" + formatMoney(t.expenses).replace(/^-/, "");
+        elements.printRemaining.textContent = formatMoney(t.remaining);
+        elements.printTransferFinal.textContent = formatMoney(t.transfer);
+        elements.printGenerated.textContent = new Date().toLocaleString("en-NG", {
+          day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit"
+        });
+
+        const isNeg = t.remaining < 0;
+        elements.printRemainingRow.className = "receipt-row highlight " + (isNeg ? "negative" : "positive");
+        elements.printRemainingLabel.style.color = isNeg ? "#9F1239" : "#065F46";
+        elements.printRemaining.style.color = isNeg ? "#BE123C" : "#047857";
+
+        const txList = record.transactions || [];
+        if (txList.length) {
+          elements.printServicesSection.style.display = "block";
+          elements.printServicesBody.innerHTML = txList.map(function (item) {
+            return "<tr><td>" + escapeHTML(item.service) + "</td>" +
+              '<td class="num">' + (item.cash > 0 ? formatMoney(item.cash) : "—") + "</td>" +
+              '<td class="num">' + (item.transfer > 0 ? formatMoney(item.transfer) : "—") + "</td></tr>";
+          }).join("");
+        } else {
+          elements.printServicesSection.style.display = "none";
+          elements.printServicesBody.innerHTML = "";
+        }
+
+        const expList = record.expenses || [];
+        if (expList.length) {
+          elements.printExpensesSection.style.display = "block";
+          elements.printExpensesBody.innerHTML = expList.map(function (item) {
+            return "<tr><td>" + escapeHTML(item.expense) + (item.type === "allowance" ? " (Allowance)" : "") + "</td>" +
+              "<td>" + escapeHTML(item.person) + "</td>" +
+              '<td class="num">' + formatMoney(item.amount) + "</td></tr>";
+          }).join("");
+        } else {
+          elements.printExpensesSection.style.display = "none";
+          elements.printExpensesBody.innerHTML = "";
+        }
+      }
+
+      function renderAll() {
+        const record = readRecord(elements.date.value);
+        updateDateHeader(record);
+        renderTransactions(record);
+        renderExpenses(record);
+        renderSummary(record);
+        renderAllowances(record);
+        renderWeeklySummary();
+        renderHistory();
+      }
+
+      /* =========================================================
+         EVENT HANDLERS
+         ========================================================= */
+      elements.transactionForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        elements.transactionError.textContent = "";
+        elements.serviceInput.removeAttribute("aria-invalid");
+        elements.serviceAmountInput.removeAttribute("aria-invalid");
+
+        const service = elements.serviceInput.value.trim();
+        const rawAmount = elements.serviceAmountInput.value.trim();
+        const amount = Number(rawAmount);
+
+        if (!service) {
+          elements.transactionError.textContent = "Enter a service description.";
+          elements.serviceInput.setAttribute("aria-invalid", "true");
+          elements.serviceInput.focus();
+          return;
+        }
+        if (rawAmount === "" || !Number.isFinite(amount) || amount <= 0) {
+          elements.transactionError.textContent = "Enter an amount greater than zero.";
+          elements.serviceAmountInput.setAttribute("aria-invalid", "true");
+          elements.serviceAmountInput.focus();
+          return;
+        }
+
+        const cash = state.selectedMethod === "cash" ? amount : 0;
+        const transfer = state.selectedMethod === "transfer" ? amount : 0;
+        const record = getOrCreateRecord(elements.date.value);
+
+        if (state.editingTransactionIndex !== null && record.transactions[state.editingTransactionIndex]) {
+          const existing = record.transactions[state.editingTransactionIndex];
+          existing.service = service;
+          existing.cash = cash;
+          existing.transfer = transfer;
+          existing.updatedAt = new Date().toISOString();
+          saveDatabase();
+          clearTransactionFormState();
+          renderAll();
+          elements.serviceInput.focus();
+          showToast("Service record updated.");
+          return;
+        }
+
+        const newId = Date.now() + Math.floor(Math.random() * 1000);
+        record.transactions.push({
+          id: newId,
+          service: service,
+          cash: cash,
+          transfer: transfer,
+          createdAt: new Date().toISOString()
+        });
+        state.lastAddedTransactionId = newId;
+        saveDatabase();
+        clearTransactionFormState();
+        renderAll();
+        elements.serviceInput.focus();
+        showToast("Service record saved.");
+      });
+
+      elements.expenseForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        elements.expenseError.textContent = "";
+        elements.expenseInput.removeAttribute("aria-invalid");
+        elements.personInput.removeAttribute("aria-invalid");
+        elements.expenseAmount.removeAttribute("aria-invalid");
+
+        const expense = elements.expenseInput.value.trim();
+        const person = elements.personInput.value.trim();
+        const rawAmount = elements.expenseAmount.value.trim();
+        const amount = Number(rawAmount);
+
+        if (!expense) {
+          elements.expenseError.textContent = "Enter an expense item.";
+          elements.expenseInput.setAttribute("aria-invalid", "true");
+          elements.expenseInput.focus();
+          return;
+        }
+        if (!person) {
+          elements.expenseError.textContent = "Enter the recipient's name.";
+          elements.personInput.setAttribute("aria-invalid", "true");
+          elements.personInput.focus();
+          return;
+        }
+        if (rawAmount === "" || !Number.isFinite(amount) || amount <= 0) {
+          elements.expenseError.textContent = "Enter an amount greater than zero.";
+          elements.expenseAmount.setAttribute("aria-invalid", "true");
+          elements.expenseAmount.focus();
+          return;
+        }
+
+        const record = getOrCreateRecord(elements.date.value);
+
+        if (state.editingExpenseIndex !== null && record.expenses[state.editingExpenseIndex]) {
+          const existing = record.expenses[state.editingExpenseIndex];
+          existing.expense = expense;
+          existing.person = person;
+          existing.amount = amount;
+          existing.updatedAt = new Date().toISOString();
+          saveDatabase();
+          clearExpenseFormState();
+          renderAll();
+          elements.expenseInput.focus();
+          showToast("Expense updated.");
+          return;
+        }
+
+        const newId = Date.now() + Math.floor(Math.random() * 1000);
+        record.expenses.push({
+          id: newId,
+          expense: expense,
+          person: person,
+          amount: amount,
+          createdAt: new Date().toISOString()
+        });
+        state.lastAddedExpenseId = newId;
+        saveDatabase();
+        clearExpenseFormState();
+        renderAll();
+        elements.expenseInput.focus();
+        showToast("Expense saved.");
+      });
+
+      // Filter service records
+      elements.filterButtons.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          state.activeFilter = btn.dataset.filter;
+          elements.filterButtons.forEach(function (other) {
+            const active = other === btn;
+            other.setAttribute("aria-pressed", active ? "true" : "false");
+            other.className = active
+              ? "filter-btn px-2.5 py-1.5 text-xs font-medium rounded-md bg-white text-ink shadow-sm"
+              : "filter-btn px-2.5 py-1.5 text-xs font-medium rounded-md text-ink-muted hover:text-ink";
+          });
+          renderTransactions(readRecord(elements.date.value));
+        });
+      });
+
+      // Edit / Delete Transaction
+      elements.transactionTable.addEventListener("click", function (e) {
+        const editBtn = e.target.closest("[data-edit-transaction]");
+        if (editBtn) {
+          const index = Number(editBtn.dataset.editTransaction);
+          const item = readRecord(elements.date.value).transactions[index];
+          if (!item) return;
+          state.editingTransactionIndex = index;
+          elements.serviceInput.value = item.service;
+          const isCash = Number(item.cash || 0) > 0;
+          elements.serviceAmountInput.value = isCash ? item.cash : item.transfer;
+          setPaymentMethod(isCash ? "cash" : "transfer");
+          elements.transactionError.textContent = "";
+          elements.cancelEditTransactionBtn.classList.remove("hidden");
+          elements.saveTransactionBtn.querySelector("span").textContent = "Update service";
+          renderTransactions(readRecord(elements.date.value));
+          elements.serviceInput.focus();
+          return;
+        }
+
+        const delBtn = e.target.closest("[data-delete-transaction]");
+        if (!delBtn) return;
+        const index = Number(delBtn.dataset.deleteTransaction);
+        const item = readRecord(elements.date.value).transactions[index];
+        if (!item) return;
+        const val = Number(item.cash || 0) > 0 ? item.cash : item.transfer;
+
+        showConfirm({
+          title: "Delete service record?",
+          message: 'Remove "' + item.service + '" (' + formatMoney(val) + ") from today's records?",
+          confirmText: "Continue",
+          cancelText: "Cancel",
+          danger: true,
+          onConfirm: function () {
+            showConfirm({
+              title: "Confirm permanent deletion",
+              message: "This cannot be undone. Permanently delete this service record?",
+              confirmText: "Yes, delete",
+              cancelText: "Keep record",
+              danger: true,
+              onConfirm: function () {
+                const record = getOrCreateRecord(elements.date.value);
+                record.transactions.splice(index, 1);
+                if (state.editingTransactionIndex === index) clearTransactionFormState();
+                saveDatabase();
+                renderAll();
+                showToast("Service record deleted.");
+              }
+            });
+          }
+        });
+      });
+
+      // Edit / Delete Expense
+      elements.expenseTable.addEventListener("click", function (e) {
+        const editBtn = e.target.closest("[data-edit-expense]");
+        if (editBtn) {
+          const index = Number(editBtn.dataset.editExpense);
+          const item = readRecord(elements.date.value).expenses[index];
+          if (!item) return;
+          state.editingExpenseIndex = index;
+          elements.expenseInput.value = item.expense;
+          elements.personInput.value = item.person;
+          elements.expenseAmount.value = item.amount;
+          elements.expenseError.textContent = "";
+          elements.cancelEditExpenseBtn.classList.remove("hidden");
+          elements.saveExpenseBtn.querySelector("span").textContent = "Update expense";
+          renderExpenses(readRecord(elements.date.value));
+          elements.expenseInput.focus();
+          return;
+        }
+
+        const delBtn = e.target.closest("[data-delete-expense]");
+        if (!delBtn) return;
+        const index = Number(delBtn.dataset.deleteExpense);
+        const item = readRecord(elements.date.value).expenses[index];
+        if (!item) return;
+
+        showConfirm({
+          title: "Delete expense?",
+          message: 'Remove "' + item.expense + '" for ' + item.person + " (" + formatMoney(item.amount) + ")?",
+          confirmText: "Continue",
+          cancelText: "Cancel",
+          danger: true,
+          onConfirm: function () {
+            showConfirm({
+              title: "Confirm permanent deletion",
+              message: "This cannot be undone. Permanently delete this expense?",
+              confirmText: "Yes, delete",
+              cancelText: "Keep expense",
+              danger: true,
+              onConfirm: function () {
+                const record = getOrCreateRecord(elements.date.value);
+                const deleted = record.expenses[index];
+                record.expenses.splice(index, 1);
+                if (deleted && deleted.type === "allowance") {
+                  if (!record.expenses.some(function (i) { return i.type === "allowance"; })) {
+                    record.allowancesAdded = false;
+                  }
+                }
+                if (state.editingExpenseIndex === index) clearExpenseFormState();
+                saveDatabase();
+                renderAll();
+                showToast("Expense deleted.");
+              }
+            });
+          }
+        });
+      });
+
+      // Add Allowances
+      elements.addAllowancesButton.addEventListener("click", function () {
+        const record = readRecord(elements.date.value);
+        if (record.allowancesAdded) return showToast("Allowances already added for this day.");
+        const list = getAllowances(elements.date.value);
+        showConfirm({
+          title: "Add daily allowances?",
+          message: "This adds " + list.length + " allowance entries to today's cash expenses.",
+          confirmText: "Add allowances",
+          cancelText: "Cancel",
+          onConfirm: function () {
+            const target = getOrCreateRecord(elements.date.value);
+            for (let i = 0; i < list.length; i++) {
+              const item = list[i];
+              target.expenses.push({
+                id: Date.now() + i + Math.floor(Math.random() * 1000),
+                expense: item.expense,
+                person: item.person,
+                amount: item.amount,
+                type: "allowance",
+                createdAt: new Date().toISOString()
+              });
+            }
+            target.allowancesAdded = true;
+            saveDatabase();
+            renderAll();
+            showToast("Daily allowances added.");
+          }
+        });
+      });
+
+      // Date Navigation
+      function switchDate(newDate) {
+        if (!newDate) return;
+        elements.date.value = newDate;
+        clearTransactionFormState();
+        clearExpenseFormState();
+        renderAll();
+      }
+
+      elements.date.addEventListener("change", function () {
+        if (elements.date.value) switchDate(elements.date.value);
+      });
+
+      elements.prevDayButton.addEventListener("click", function () {
+        switchDate(shiftDate(elements.date.value, -1));
+      });
+
+      elements.nextDayButton.addEventListener("click", function () {
+        switchDate(shiftDate(elements.date.value, 1));
+      });
+
+      elements.todayButton.addEventListener("click", function () {
+        switchDate(getLocalDate());
+      });
+
+      elements.historyList.addEventListener("click", function (e) {
+        const btn = e.target.closest("[data-history-date]");
+        if (!btn) return;
+        switchDate(btn.dataset.historyDate);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+
+      elements.toggleHistoryButton.addEventListener("click", function () {
+        state.showAllHistory = !state.showAllHistory;
+        renderHistory();
+      });
+
+      // Print (CSS @media print handles display cleanly without timer races)
+      elements.printButton.addEventListener("click", function () {
+        const record = readRecord(elements.date.value);
+        updatePrintReceipt(record, getTotals(record));
+        window.print();
+      });
+
+      // PDF Export (renders behind opaque .no-print layer at 0,0 to avoid -9999px glitches and visual flash)
+      elements.downloadPdfButton.addEventListener("click", function () {
+        if (typeof html2pdf !== "function") {
+          showToast("PDF library is unavailable offline. Use Print instead.");
+          return;
+        }
+        const record = readRecord(elements.date.value);
+        updatePrintReceipt(record, getTotals(record));
+
+        const dateStr = elements.date.value || getLocalDate();
+        const filename = "Daily-Record-" + dateStr + ".pdf";
+        const source = elements.printReceipt;
+        const btn = elements.downloadPdfButton;
+        const btnLabel = btn.querySelector("span");
+
+        btn.disabled = true;
+        btn.classList.add("opacity-60", "cursor-wait");
+        if (btnLabel) btnLabel.textContent = "Saving...";
+
+        source.classList.remove("hidden");
+        source.style.position = "fixed";
+        source.style.inset = "0 auto auto 0";
+        source.style.width = "640px";
+        source.style.padding = "24px";
+        source.style.background = "#FFFFFF";
+        source.style.zIndex = "1";
+        source.style.pointerEvents = "none";
+
+        function cleanup() {
+          source.classList.add("hidden");
+          source.removeAttribute("style");
+          btn.disabled = false;
+          btn.classList.remove("opacity-60", "cursor-wait");
+          if (btnLabel) btnLabel.textContent = "PDF";
+        }
+
+        html2pdf()
+          .set({
+            margin: [12, 12, 12, 12],
+            filename: filename,
+            image: { type: "jpeg", quality: 0.98 },
+            html2canvas: { scale: 2, useCORS: true, logging: false, backgroundColor: "#FFFFFF" },
+            jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
+            pagebreak: { mode: ["avoid-all", "css"] }
+          })
+          .from(source)
+          .save()
+          .then(function () {
+            cleanup();
+            showToast("PDF statement downloaded.");
+          })
+          .catch(function () {
+            cleanup();
+            showToast("Could not generate PDF.");
+          });
+      });
+
+      // JSON Export & Validated Restore
+      elements.exportButton.addEventListener("click", function () {
+        pruneEmptyDays();
+        const backup = {
+          application: "Daily Record Book",
+          version: 1,
+          exportedAt: new Date().toISOString(),
+          records: state.database
+        };
+        const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "daily-record-book-backup-" + getLocalDate() + ".json";
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast("Backup downloaded.");
+      });
+
+      elements.importButton.addEventListener("click", function () {
+        elements.importFile.click();
+      });
+
+      function sanitizeImportedRecords(rawRecords) {
+        if (!rawRecords || typeof rawRecords !== "object" || Array.isArray(rawRecords)) return null;
+        const cleaned = {};
+        const datePattern = /^\d{4}-\d{2}-\d{2}$/;
+        const keys = Object.keys(rawRecords);
+        for (let i = 0; i < keys.length; i++) {
+          const key = keys[i];
+          if (!datePattern.test(key)) continue;
+          const entry = rawRecords[key];
+          if (!entry || typeof entry !== "object") continue;
+
+          const transactions = Array.isArray(entry.transactions)
+            ? entry.transactions.filter(function (tx) {
+                return tx && typeof tx === "object" && typeof tx.service === "string" &&
+                  (Number(tx.cash || 0) >= 0) && (Number(tx.transfer || 0) >= 0);
+              }).map(function (tx) {
+                return {
+                  id: tx.id || Date.now() + Math.random(),
+                  service: String(tx.service).trim(),
+                  cash: Number(tx.cash || 0),
+                  transfer: Number(tx.transfer || 0),
+                  createdAt: tx.createdAt || new Date().toISOString()
+                };
+              })
+            : [];
+
+          const expenses = Array.isArray(entry.expenses)
+            ? entry.expenses.filter(function (ex) {
+                return ex && typeof ex === "object" && typeof ex.expense === "string" &&
+                  typeof ex.person === "string" && Number(ex.amount || 0) >= 0;
+              }).map(function (ex) {
+                return {
+                  id: ex.id || Date.now() + Math.random(),
+                  expense: String(ex.expense).trim(),
+                  person: String(ex.person).trim(),
+                  amount: Number(ex.amount || 0),
+                  type: ex.type === "allowance" ? "allowance" : undefined,
+                  createdAt: ex.createdAt || new Date().toISOString()
+                };
+              })
+            : [];
+
+          cleaned[key] = {
+            transactions: transactions,
+            expenses: expenses,
+            allowancesAdded: Boolean(entry.allowancesAdded)
+          };
+        }
+        return cleaned;
+      }
+
+      elements.importFile.addEventListener("change", async function (e) {
+        const file = e.target.files[0];
+        if (!file) return;
+        try {
+          const backup = JSON.parse(await file.text());
+          const candidate = backup && Object.prototype.hasOwnProperty.call(backup, "records") ? backup.records : backup;
+          const sanitized = sanitizeImportedRecords(candidate);
+          if (!sanitized || !Object.keys(sanitized).length) throw new Error("Invalid backup");
+
+          showConfirm({
+            title: "Restore backup?",
+            message: "Found " + Object.keys(sanitized).length + " recorded day(s). Matching dates will be overwritten.",
+            confirmText: "Restore backup",
+            cancelText: "Cancel",
+            danger: true,
+            onConfirm: function () {
+              state.database = Object.assign({}, state.database, sanitized);
+              saveDatabase();
+              clearTransactionFormState();
+              clearExpenseFormState();
+              renderAll();
+              showToast("Backup restored.");
+            }
+          });
+        } catch (err) {
+          showToast("Invalid backup file.");
+        }
+        elements.importFile.value = "";
+      });
+
+      // Clear Day
+      elements.clearButton.addEventListener("click", function () {
+        const date = elements.date.value;
+        const rec = readRecord(date);
+        if (!rec.transactions.length && !rec.expenses.length) {
+          return showToast("No records to clear for this day.");
+        }
+        showConfirm({
+          title: "Clear this day's records?",
+          message: "All service records and expenses for " + formatShortDate(date) + " will be permanently deleted.",
+          confirmText: "Clear day",
+          cancelText: "Cancel",
+          danger: true,
+          onConfirm: function () {
+            delete state.database[date];
+            clearTransactionFormState();
+            clearExpenseFormState();
+            saveDatabase();
+            renderAll();
+            showToast("Day cleared.");
+          }
+        });
+      });
+
+      // Initialize
+      elements.date.value = getLocalDate();
+      renderAll();
+    })();
   </script>
 </body>
 </html>
